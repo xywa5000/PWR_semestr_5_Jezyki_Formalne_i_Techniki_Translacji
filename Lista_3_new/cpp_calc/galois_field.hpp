@@ -4,7 +4,7 @@
 
 namespace gf {
 
-// Funkcje dla operacji na polach Galois
+// Funkcje dla operacji prostych
 long long value(long long a, unsigned order);
 long long add(long long a, long long b, unsigned order);
 long long subtract(long long a, long long b, unsigned order);
@@ -17,6 +17,7 @@ struct value_variant_type {
     std::string error_msg; // Komunikat błędu, jeśli wystąpił
 };
 
+// Funkcje złożone
 value_variant_type divide(long long a, long long b, unsigned order);
 long long power(long long a, long long b, unsigned order);
 

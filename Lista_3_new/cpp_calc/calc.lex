@@ -16,7 +16,7 @@ p_newline    (\r\n)|\n
 
 [0-9]+ {
     ECHO;
-    yylval.val = std::stoll(yytext);  // Zmieniamy na long long
+    yylval.val = std::stoll(yytext);
     return NUMBER;
 }
 
@@ -27,8 +27,10 @@ p_newline    (\r\n)|\n
 \*          { ECHO; return '*'; }
 \/          { ECHO; return '/'; }
 \^          { ECHO; return '^'; }
+help        { ECHO; return HELP; }
+set_order   { ECHO; return SET_ORDER; }
 {p_newline} { ECHO; return EOL; }
-q|(exit)    { ECHO; return EXIT; }
+exit        { ECHO; return EXIT; }
 .           { ECHO; return SYNTAX_ERROR; }
 
 %%
