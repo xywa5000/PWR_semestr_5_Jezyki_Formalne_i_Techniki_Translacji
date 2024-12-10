@@ -25,7 +25,7 @@ Zadania pomagające opnaować lexer **Flex**:
 1. Formatowanie tekstu - znalezienie i usunięcie pustych linii, zmiana wielu białych znaków na dokładnie jedna spację
 2. Usuwanie komentarzy - usuwanie komentarzy z plików źródłowych języka ada
 3. Usuwanie komentarzy - usuwanie komentarzy z plików źródłowych języka C++, możliwość zostawienia komentarzy doxygen
-4. Prosty kalkulator - kalkulator, który dla zadanej formuły w postaci postfixowej obliczy wynik, posiada obsługę błędów
+4. Prosty kalkulator - kalkulator, który dla zadanej formuły w postaci postfiksowej obliczy wynik, posiada obsługę błędów
 
 Uruchamianie programów:
 
@@ -52,4 +52,75 @@ make
 > 3 5 - 6 +
 > exit
 make clean
+```
+
+### Lista 3.
+
+Zadania pomagają w opanowaniu zalezności między lexerem, a parserem.
+
+1. Z pomoca narzędzi **Flex** i **Bison** napisać kalkulator, który w ciele GF(1234577) zmieni wyrażenie z postaci infiksowej na postfiksową, dokona korekcji liczb w obrębie ciała skończonego i poda wynik. 
+2. Treść zadania identyczna jak w punkcie powyżej, jednak należy użyć innych narzędzi w połączeniu z innymi językami programowania, np: alex, happy (Haskell) albo ocamllex, ocamlyacc (OCaml). Na tej liście wybrałem **pythona** z biblioteką **SLY**
+
+Uruchamianie programów:
+
+```
+# zadanie 1.
+make
+./calc
+make clean
+
+# zadanie 2.
+python3 calc.py
+```
+
+Przykładowa sesja w obu programach:
+
+```
+> help
+help
+-> [INFO] Available commands:
+    exit            - Quit the program
+    help            - Show this help message
+    set_order N     - Set the Galois Field order to N
+    [expression]    - Calculate the value of the expression
+
+> 2 + 2
+2+2
+-> [converted] : 2 2 +
+----> [result] : 4
+
+> 2 + 3 * ( 4 - 5 )
+2+3*(4-5)
+-> [converted] : 2 3 4 5 - * +
+----> [result] : 1234576
+
+> 2 ^ 100
+2^100
+-> [converted] : 2 100 ^
+----> [result] : 295422
+
+> 2 * ( 2 + 3
+2*(2+3
+-> [SYNTAX ERROR]
+
+> 123 / 0
+123/0
+-> [converted] : 123 0 /
+-> [SEMANTIC ERROR] Cannot invert 0 (mod 1234577)
+
+> set_order 10
+set_order10
+-> [INFO] Galois Field order set to 10.
+
+> 6 + 6
+6+6
+-> [converted] : 6 6 +
+----> [result] : 2
+
+> -1
+-1
+-> [converted] : 1 ~
+----> [result] : 9
+
+> exit
 ```
