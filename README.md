@@ -124,3 +124,7 @@ set_order10
 
 > exit
 ```
+
+## Testy
+
+Jeżeli do danego zadania przewidzane sa oficjalne testy, to znajdują się onae w plikach formatu **"of_LA_ZB_C.*"**, gdzie A = numer listy, B = numer zadania, jeśli więcej plików testowych, to C = numer testu. Przykładowo, jeśli zadanie 2. z listy 3. przyjmuje plik źródłowy języka c++, to pierwszy test do tego zadania ma postać **"of_L2_Z3_1.cpp"**.
