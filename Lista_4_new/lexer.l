@@ -32,6 +32,9 @@ PUNCT                   [\(\)\:\;\[\],]
 "DO"                    { return DO; }
 "ENDWHILE"              { return ENDWHILE; }
 
+"REPEAT"                { return REPEAT; }
+"UNTIL"                 { return UNTIL; }
+
 "FOR"                   { return FOR; }
 "FROM"                  { return FROM; }
 "TO"                    { return TO; }
@@ -39,17 +42,14 @@ PUNCT                   [\(\)\:\;\[\],]
 "DO"                    { return DO; }
 "ENDFOR"                { return ENDFOR; }
 
-"REPEAT"                { return REPEAT; }
-"UNTIL"                 { return UNTIL; }
-
 "T"                     { return T; }
 
 ":="                    { return ASSIGN; }
 
 "="                     { return EQ; }
 "!="                    { return NEQ; }
-"<"                     { return LT; }
-">"                     { return GT; }
+"<"                     { return LE; }
+">"                     { return GE; }
 "<="                    { return LEQ; }
 ">="                    { return GEQ; }
 
