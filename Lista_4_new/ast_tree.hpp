@@ -17,4 +17,61 @@ protected:
     NodeAST() = default; // Protected constructor to prevent direct instantiation
 };
 
+class ProgramNode {
+
+};
+
+class ProceduresNode {
+
+};
+
+class MainNode {
+
+};
+
+class ProcedureNode {
+
+};
+
+class ExpressionNode {
+
+};
+
+class ConditionNode {
+
+};
+
+class CommandsNode {
+
+};
+
+class CommandNode {
+
+};
+
+class ProcedureHeadNode {
+
+};
+
+class ProcedureCallNode {
+
+};
+
+class ProcedureCallArguments {
+
+};
+
+class ArgumentsNode {
+
+};
+
+class DeclarationsNode {
+
+};
+
+class IdentifierNode {
+
+};
+
+
 #endif // AST_TREE_HPP
