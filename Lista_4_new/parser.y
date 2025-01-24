@@ -1,7 +1,22 @@
 %{
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <memory>
+
+#include "ast_tree.hpp"
+
+extern int yylex();
+extern FILE *yyin;
+extern int yylineno;
+extern char* yytext;
 
 std::vector<std::string> code;
 ProgramNode * root;
+
+void yyerror(const char *s) {
+    std::cerr << "Error at line " << yylineno << ": " << s << std::endl;
+}
 
 %}
 
@@ -52,7 +67,7 @@ program_all: procedures main
             {
                 root = new ProgramNode();
                 root->addProcedures($1);
-                root->setMainBlock($2);
+                root->addMain($2);
             }
             ;
 
@@ -151,7 +166,7 @@ proc_call: pidentifier '(' args ')'
 
 declarations: declarations ',' pidentifier
               {
-                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),-1));
+                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),-1,-1));
                   $$ = $1;
               }
             | declarations ',' pidentifier '[' num ':' num ']'
@@ -162,7 +177,7 @@ declarations: declarations ',' pidentifier
             | pidentifier
               {
                   $$ = new DeclarationsNode();
-                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),-1));
+                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),-1,-1));
               }
             | pidentifier '[' num ':' num ']'
               {
@@ -284,6 +299,28 @@ identifier: pidentifier
 %%
 
 int main(int argc, char** argv) {
-    
+    // Sprawdzamy, czy został podany plik do wczytania jako argument
+    if (argc < 2) {
+        std::cerr << "Brak pliku wejściowego!" << std::endl;
+        return -1;
+    }
+
+    // Otwieramy plik z kodem do przetworzenia
+    std::ifstream input_file(argv[1]);
+    if (!input_file) {
+        std::cerr << "Nie można otworzyć pliku!" << std::endl;
+        return -1;
+    }
+
+    // Ustawiamy yyin na plik wejściowy
+    yyin = stdin; // Alternatywnie, jeśli chcesz wczytywać z innego źródła
+    std::cin.rdbuf(input_file.rdbuf()); // Zastępujemy standardowy strumień wejściowy plikiem
+
+    std::cout << "### \x1b[34mCompiler is running...\x1b[0m ###" << std::endl;
+
+    yyparse(); // Parsowanie kodu
+
+    root->traverse(); // Przetwarzanie drzewa
+
     return 0;
 }
