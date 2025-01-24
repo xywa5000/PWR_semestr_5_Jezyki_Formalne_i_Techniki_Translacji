@@ -6,65 +6,52 @@ void printWithIndent(const std::string& text, int indent) {
     std::cout << std::string(indent * 2, ' ') << text << std::endl;
 }
 
-// Implementation of ProgramNode
-// ProgramNode::ProgramNode() : procedures(nullptr), mainBlock(nullptr) {}
-ProgramNode::ProgramNode() {}
+// Implementation of ValueNode
+ValueNode::ValueNode(long long val) : value(val) {}
 
-void ProgramNode::addProcedures(ProceduresNode* proc) {
-    procedures = proc;
+void ValueNode::traverse(int indent) const {
+    printWithIndent("ValueNode: " + std::to_string(value), indent);
 }
 
-void ProgramNode::addMain(MainNode* main) {
-    mainBlock = main;
-}
+// Implementation of IdentifierNode
+IdentifierNode::IdentifierNode(std::string* idName)
+    : name(idName), index(nullptr) {}
 
-void ProgramNode::traverse(int indent) const {
-    printWithIndent("ProgramNode:", indent);
-    if (procedures) {
-        procedures->traverse(indent + 1);
-    }
-    if (mainBlock) {
-        printWithIndent("Main block:", indent + 1);
-        mainBlock->traverse(indent + 2);
-    }
-}
+IdentifierNode::IdentifierNode(std::string* idName, ExpressionNode* idx)
+    : name(idName), index(idx) {}
 
-MainNode::MainNode(DeclarationsNode * decl_node, CommandsNode * cmd)
-    : decl(decl_node), body(cmd) {}
-
-// Implementation of ProceduresNode
-void ProceduresNode::traverse(int indent) const {
-    printWithIndent("ProceduresNode:", indent);
-    for (const auto& procedure : procedures) {
-        procedure->traverse(indent + 1);
+void IdentifierNode::traverse(int indent) const {
+    printWithIndent("IdentifierNode: " + (name ? *name : "<null>"), indent);
+    if (index) {
+        index->traverse(indent + 1);
     }
 }
 
-// Implementation of ProcedureNode
-ProcedureNode::ProcedureNode(ProcedureHeadNode* args, DeclarationsNode* decl, CommandsNode* body)
-    : arguments(args), declarations(decl), commands(body) {}
+// Implementation of BinaryExpressionNode
+BinaryExpressionNode::BinaryExpressionNode(ExpressionNode* left, ExpressionNode* right, std::string op)
+    : leftOperand(left), rightOperand(right), opr(op) {}
 
-void ProcedureNode::traverse(int indent) const {
-    printWithIndent("ProcedureNode:", indent);
-    if (arguments) {
-        arguments->traverse(indent + 1);
+void BinaryExpressionNode::traverse(int indent) const {
+    printWithIndent("BinaryExpressionNode: " + opr, indent);
+    if (leftOperand) {
+        leftOperand->traverse(indent + 1);
     }
-    if (declarations) {
-        declarations->traverse(indent + 1);
-    }
-    if (commands) {
-        commands->traverse(indent + 1);
+    if (rightOperand) {
+        rightOperand->traverse(indent + 1);
     }
 }
 
-// Implementation of ProcedureHeadNode
-ProcedureHeadNode::ProcedureHeadNode(std::string* proc_name, ArgumentsNode* args)
-    : name(proc_name), arguments(args) {}
+// Implementation of ConditionNode
+ConditionNode::ConditionNode(ExpressionNode* left, ExpressionNode* right, std::string op)
+    : leftOperand(left), rightOperand(right), opr(op) {}
 
-void ProcedureHeadNode::traverse(int indent) const {
-    printWithIndent("ProcedureHeadNode: " + (name ? *name : "<null>"), indent);
-    if (arguments) {
-        arguments->traverse(indent + 1);
+void ConditionNode::traverse(int indent) const {
+    printWithIndent("ConditionNode: " + opr, indent);
+    if (leftOperand) {
+        leftOperand->traverse(indent + 1);
+    }
+    if (rightOperand) {
+        rightOperand->traverse(indent + 1);
     }
 }
 
@@ -82,105 +69,11 @@ void DeclarationNode::traverse(int indent) const {
     printWithIndent("ArrayBegin: " + std::to_string(arrayBegin) + " ArrayEnd: " + std::to_string(arrayEnd), indent + 1);
 }
 
-// Implementation of ConditionNode
-ConditionNode::ConditionNode(ExpressionNode* left, ExpressionNode* right, std::string op)
-    : leftOperand(left), rightOperand(right), opr(op) {}
-
-void ConditionNode::traverse(int indent) const {
-    printWithIndent("ConditionNode: " + opr, indent);
-    if (leftOperand) {
-        leftOperand->traverse(indent + 1);
-    }
-    if (rightOperand) {
-        rightOperand->traverse(indent + 1);
-    }
-}
-
-// Implementation of ValueNode
-ValueNode::ValueNode(long long val) : value(val) {}
-
-void ValueNode::traverse(int indent) const {
-    printWithIndent("ValueNode: " + std::to_string(value), indent);
-}
-
-// Implementation of ProcedureCallNode
-ProcedureCallNode::ProcedureCallNode(std::string* procName, ProcedureCallArguments* args)
-    : procedureName(procName), arguments(args) {}
-
-void ProcedureCallNode::traverse(int indent) const {
-    printWithIndent("ProcedureCallNode: " + (procedureName ? *procedureName : "<null>"), indent);
-    if (arguments) {
-        arguments->traverse(indent + 1);
-    }
-}
-
-// Implementation of ArgumentNode
-ArgumentNode::ArgumentNode(std::string* argName, bool arrayFlag)
-    : argumentName(argName), isArray(arrayFlag) {}
-
-void ArgumentNode::traverse(int indent) const {
-    printWithIndent("ArgumentNode: " + (argumentName ? *argumentName : "<null>") + " IsArray: " + std::to_string(isArray), indent);
-}
-
-// Implementation of IdentifierNode
-IdentifierNode::IdentifierNode(std::string* idName)
-    : name(idName), index(nullptr) {}
-
-IdentifierNode::IdentifierNode(std::string* idName, ExpressionNode* idx)
-    : name(idName), index(idx) {}
-
-void IdentifierNode::traverse(int indent) const {
-    printWithIndent("IdentifierNode: " + (name ? *name : "<null>"), indent);
-    if (index) {
-        index->traverse(indent + 1);
-    }
-}
-
-// Implementation of ForUpNode
-ForUpNode::ForUpNode(std::string i, ValueNode* begin, ValueNode* end, CommandsNode* body)
-    : iterator(i), form(begin), to(end), commands(body) {}
-
-void ForUpNode::traverse(int indent) const {
-    printWithIndent("ForUpNode: Iterator: " + iterator, indent);
-    if (form) {
-        form->traverse(indent + 1);
-    }
-    if (to) {
-        to->traverse(indent + 1);
-    }
-    if (commands) {
-        commands->traverse(indent + 1);
-    }
-}
-
-// Implementation of ForDownNode
-ForDownNode::ForDownNode(std::string i, ValueNode* begin, ValueNode* end, CommandsNode* body)
-    : iterator(i), form(begin), to(end), commands(body) {}
-
-void ForDownNode::traverse(int indent) const {
-    printWithIndent("ForDownNode: Iterator: " + iterator, indent);
-    if (form) {
-        form->traverse(indent + 1);
-    }
-    if (to) {
-        to->traverse(indent + 1);
-    }
-    if (commands) {
-        commands->traverse(indent + 1);
-    }
-}
-
-// Implementation of BinaryExpressionNode
-BinaryExpressionNode::BinaryExpressionNode(ExpressionNode* left, ExpressionNode* right, std::string op)
-    : leftOperand(left), rightOperand(right), opr(op) {}
-
-void BinaryExpressionNode::traverse(int indent) const {
-    printWithIndent("BinaryExpressionNode: " + opr, indent);
-    if (leftOperand) {
-        leftOperand->traverse(indent + 1);
-    }
-    if (rightOperand) {
-        rightOperand->traverse(indent + 1);
+// Implementation of CommandsNode
+void CommandsNode::traverse(int indent) const {
+    printWithIndent("CommandsNode:", indent);
+    for (const auto& c : body) {
+         c->traverse(indent + 1);
     }
 }
 
@@ -204,6 +97,25 @@ void WriteNode::traverse(int indent) const {
     }
 }
 
+// Implementation of ProcedureCallArguments
+void ProcedureCallArguments::traverse(int indent) const {
+    printWithIndent("ProcedureCallArguments:", indent);
+    for (const auto& c : args) {
+         c->traverse(indent + 1);
+    }
+}
+
+// Implementation of ProcedureCallNode
+ProcedureCallNode::ProcedureCallNode(std::string* procName, ProcedureCallArguments* args)
+    : procedureName(procName), arguments(args) {}
+
+void ProcedureCallNode::traverse(int indent) const {
+    printWithIndent("ProcedureCallNode: " + (procedureName ? *procedureName : "<null>"), indent);
+    if (arguments) {
+        arguments->traverse(indent + 1);
+    }
+}
+
 // Implementation of RepeatUntilNode
 RepeatUntilNode::RepeatUntilNode(ConditionNode* cond, CommandsNode* body)
     : condition(cond), commands(body) {}
@@ -212,6 +124,40 @@ void RepeatUntilNode::traverse(int indent) const {
     printWithIndent("RepeatUntilNode:", indent);
     if (condition) {
         condition->traverse(indent + 1);
+    }
+    if (commands) {
+        commands->traverse(indent + 1);
+    }
+}
+
+// Implementation of ForUpNode
+ForUpNode::ForUpNode(std::string * i, ExpressionNode* begin, ExpressionNode* end, CommandsNode* body)
+    : iterator(i), from(begin), to(end), commands(body) {}
+
+void ForUpNode::traverse(int indent) const {
+    printWithIndent("ForUpNode: Iterator: " + (iterator ? *iterator : "<null>"), indent);
+    if (from) {
+        from->traverse(indent + 1);
+    }
+    if (to) {
+        to->traverse(indent + 1);
+    }
+    if (commands) {
+        commands->traverse(indent + 1);
+    }
+}
+
+// Implementation of ForDownNode
+ForDownNode::ForDownNode(std::string * i, ExpressionNode* begin, ExpressionNode* end, CommandsNode* body)
+    : iterator(i), from(begin), to(end), commands(body) {}
+
+void ForDownNode::traverse(int indent) const {
+    printWithIndent("ForDownNode: Iterator: " + (iterator ? *iterator : "<null>"), indent);
+    if (from) {
+        from->traverse(indent + 1);
+    }
+    if (to) {
+        to->traverse(indent + 1);
     }
     if (commands) {
         commands->traverse(indent + 1);
@@ -264,3 +210,97 @@ void AssignmentNode::traverse(int indent) const {
         expression->traverse(indent + 1);
     }
 }
+
+// Implementation of DeclarationsNode
+void DeclarationsNode::traverse(int indent) const {
+    printWithIndent("DeclarationsNode:", indent);
+    for (const auto& c : declarations) {
+         c->traverse(indent + 1);
+    }
+}
+
+// Implementation of MainNode
+MainNode::MainNode(DeclarationsNode * decl_node, CommandsNode * cmd)
+    : decl(decl_node), body(cmd) {}
+
+void MainNode::traverse(int indent) const {
+    printWithIndent("MainNode:", indent);
+    decl->traverse(indent + 1);
+    body->traverse(indent + 1);
+}
+
+// Implementation of ArgumentNode
+ArgumentNode::ArgumentNode(std::string* argName, bool arrayFlag)
+    : argumentName(argName), isArray(arrayFlag) {}
+
+void ArgumentNode::traverse(int indent) const {
+    printWithIndent("ArgumentNode: " + (argumentName ? *argumentName : "<null>") + " IsArray: " + std::to_string(isArray), indent);
+}
+
+
+// ArgumentsNode::traverse ??
+void ArgumentsNode::traverse(int indent) const { 
+    printWithIndent("ArgumentsNode", indent);
+    for (const auto& a : arguments) {
+        a->traverse(indent + 1);
+    }
+}
+
+// Implementation of ProcedureHeadNode
+ProcedureHeadNode::ProcedureHeadNode(std::string* proc_name, ArgumentsNode* args)
+    : name(proc_name), arguments(args) {}
+
+void ProcedureHeadNode::traverse(int indent) const {
+    printWithIndent("ProcedureHeadNode: " + (name ? *name : "<null>"), indent);
+    if (arguments) {
+        arguments->traverse(indent + 1);
+    }
+}
+
+// Implementation of ProcedureNode
+ProcedureNode::ProcedureNode(ProcedureHeadNode* args, DeclarationsNode* decl, CommandsNode* body)
+    : arguments(args), declarations(decl), commands(body) {}
+
+void ProcedureNode::traverse(int indent) const {
+    printWithIndent("ProcedureNode:", indent);
+    if (arguments) {
+        arguments->traverse(indent + 1);
+    }
+    if (declarations) {
+        declarations->traverse(indent + 1);
+    }
+    if (commands) {
+        commands->traverse(indent + 1);
+    }
+}
+
+// Implementation of ProceduresNode
+void ProceduresNode::traverse(int indent) const {
+    printWithIndent("ProceduresNode:", indent);
+    for (const auto& procedure : procedures) {
+        procedure->traverse(indent + 1);
+    }
+}
+
+// Implementation of ProgramNode
+ProgramNode::ProgramNode() {}
+
+void ProgramNode::addProcedures(ProceduresNode* proc) {
+    procedures = proc;
+}
+
+void ProgramNode::addMain(MainNode* main) {
+    mainBlock = main;
+}
+
+void ProgramNode::traverse(int indent) const {
+    printWithIndent("ProgramNode:", indent);
+    if (procedures) {
+        procedures->traverse(indent + 1);
+    }
+    if (mainBlock) {
+        printWithIndent("Main block:", indent + 1);
+        mainBlock->traverse(indent + 2);
+    }
+}
+

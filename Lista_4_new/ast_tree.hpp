@@ -22,7 +22,6 @@ class NodeAST {
 class ExpressionNode : public NodeAST {
     public:
         virtual ~ExpressionNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
 };
 
 class ValueNode : public ExpressionNode {
@@ -31,7 +30,7 @@ class ValueNode : public ExpressionNode {
         
         ValueNode(long long val);
         virtual ~ValueNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class IdentifierNode : public ExpressionNode {
@@ -42,7 +41,7 @@ class IdentifierNode : public ExpressionNode {
         IdentifierNode(std::string* idName);
         IdentifierNode(std::string* idName, ExpressionNode * idx);
         virtual ~IdentifierNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class BinaryExpressionNode : public ExpressionNode {
@@ -53,7 +52,7 @@ class BinaryExpressionNode : public ExpressionNode {
 
         BinaryExpressionNode(ExpressionNode * left, ExpressionNode * right, std::string op);
         virtual ~BinaryExpressionNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ConditionNode : public NodeAST {
@@ -64,7 +63,7 @@ class ConditionNode : public NodeAST {
 
         ConditionNode(ExpressionNode * left, ExpressionNode * right, std::string op);
         virtual ~ConditionNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class DeclarationNode : public NodeAST {
@@ -76,13 +75,12 @@ class DeclarationNode : public NodeAST {
 
         DeclarationNode(IdentifierNode * id, long long begin = -1, long long end = -1);
         virtual ~DeclarationNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class CommandNode : public NodeAST {
     public:
         virtual ~CommandNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
 };
 
 class CommandsNode : public CommandNode {
@@ -90,7 +88,7 @@ class CommandsNode : public CommandNode {
         std::vector<CommandNode *> body;
 
         CommandsNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ReadNode : public CommandNode {
@@ -99,7 +97,7 @@ class ReadNode : public CommandNode {
 
         ReadNode(IdentifierNode * id);
         virtual ~ReadNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class WriteNode : public CommandNode {
@@ -108,7 +106,7 @@ class WriteNode : public CommandNode {
 
         WriteNode(ExpressionNode * expr);
         virtual ~WriteNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ProcedureCallArguments : public NodeAST {
@@ -116,7 +114,7 @@ class ProcedureCallArguments : public NodeAST {
         std::vector<ExpressionNode *> args;
 
         ProcedureCallArguments() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ProcedureCallNode : public CommandNode {
@@ -126,7 +124,7 @@ class ProcedureCallNode : public CommandNode {
 
         ProcedureCallNode(std::string* procName, ProcedureCallArguments* args);
         virtual ~ProcedureCallNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class RepeatUntilNode : public CommandNode {
@@ -136,31 +134,31 @@ class RepeatUntilNode : public CommandNode {
 
         RepeatUntilNode(ConditionNode * cond, CommandsNode* body);
         virtual ~RepeatUntilNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ForUpNode : public CommandNode {
     public:
-        std::string iterator;
-        ValueNode * form;
-        ValueNode * to;
+        std::string * iterator;
+        ExpressionNode * from;
+        ExpressionNode * to;
         CommandsNode * commands;
 
-        ForUpNode(std::string i, ValueNode * begin, ValueNode * end, CommandsNode * body);
+        ForUpNode(std::string * i, ExpressionNode * begin, ExpressionNode * end, CommandsNode * body);
         virtual ~ForUpNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ForDownNode : public CommandNode {
     public:
-        std::string iterator;
-        ValueNode * form;
-        ValueNode * to;
+        std::string * iterator;
+        ExpressionNode * from;
+        ExpressionNode * to;
         CommandsNode * commands;
 
-        ForDownNode(std::string i, ValueNode * begin, ValueNode * end, CommandsNode * body);
+        ForDownNode(std::string * i, ExpressionNode * begin, ExpressionNode * end, CommandsNode * body);
         virtual ~ForDownNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class WhileNode : public CommandNode {
@@ -170,7 +168,7 @@ class WhileNode : public CommandNode {
 
         WhileNode(ConditionNode * cond, CommandsNode* body);
         virtual ~WhileNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class IfNode : public CommandNode {
@@ -181,7 +179,7 @@ class IfNode : public CommandNode {
 
         IfNode(ConditionNode * cond, CommandsNode* ifTrue, CommandsNode* ifFalse);
         virtual ~IfNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class AssignmentNode : public CommandNode {
@@ -191,7 +189,7 @@ class AssignmentNode : public CommandNode {
 
         AssignmentNode(IdentifierNode * id, ExpressionNode * expr);
         virtual ~AssignmentNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class DeclarationsNode : public NodeAST {
@@ -199,7 +197,7 @@ class DeclarationsNode : public NodeAST {
         std::vector<DeclarationNode *> declarations;
 
         DeclarationsNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class MainNode : public NodeAST {
@@ -209,7 +207,7 @@ class MainNode : public NodeAST {
 
         MainNode(DeclarationsNode * decl_node, CommandsNode * cmd);
         virtual ~MainNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ArgumentNode : public NodeAST {
@@ -219,7 +217,7 @@ class ArgumentNode : public NodeAST {
 
         ArgumentNode(std::string* argName, bool arrayFlag = false);
         virtual ~ArgumentNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ArgumentsNode : public NodeAST {
@@ -227,7 +225,7 @@ class ArgumentsNode : public NodeAST {
         std::vector<ArgumentNode *> arguments;
 
         ArgumentsNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ProcedureHeadNode : public NodeAST {
@@ -236,7 +234,7 @@ class ProcedureHeadNode : public NodeAST {
         ArgumentsNode* arguments;
 
         ProcedureHeadNode(std::string* proc_name, ArgumentsNode *args);
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ProcedureNode : public NodeAST {
@@ -247,7 +245,7 @@ class ProcedureNode : public NodeAST {
 
         ProcedureNode(ProcedureHeadNode* args, DeclarationsNode* decl, CommandsNode* body);
         virtual ~ProcedureNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ProceduresNode : public NodeAST {
@@ -256,7 +254,7 @@ class ProceduresNode : public NodeAST {
 
         ProceduresNode() = default;
         virtual ~ProceduresNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 };
 
 class ProgramNode : public NodeAST {
@@ -266,7 +264,7 @@ class ProgramNode : public NodeAST {
 
         ProgramNode();
         virtual ~ProgramNode() = default;
-        virtual void traverse(int indent = 0) const = 0;
+        virtual void traverse(int indent = 0) const override;
 
         void addProcedures(ProceduresNode * proc);
         void addMain(MainNode * main);
