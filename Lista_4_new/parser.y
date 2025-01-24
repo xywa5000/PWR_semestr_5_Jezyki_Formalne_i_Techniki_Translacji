@@ -1,6 +1,7 @@
 %{
 #include <iostream>
 #include <fstream>
+#include <cstdio>
 #include <vector>
 #include <memory>
 
@@ -46,7 +47,7 @@ void yyerror(const char *s) {
 
 %token <pidentifier> pidentifier
 %token <num> num
-%token PROCEDURE PROGRAM IS BEGIN END IF THEN ELSE ENDIF WHILE DO ENDWHILE FOR FROM TO DOWNTO ENDFOR REPEAT UNTIL READ WRITE ADD SUB DIV MOD MUL EQ NEQ GE LE LEQ GEQ ASSIGN T ERROR
+%token PROCEDURE PROGRAM IS BEGINS END IF THEN ELSE ENDIF WHILE DO ENDWHILE FOR FROM TO DOWNTO ENDFOR REPEAT UNTIL READ WRITE ADD SUB DIV MOD MUL EQ NEQ GE LE LEQ GEQ ASSIGN T ERROR
 %type <program_node> program_all
 %type <procedures_node> procedures
 %type <main_node> main
@@ -76,23 +77,23 @@ procedures: /* empty */
                 $$ = new ProceduresNode();
 
             }
-          | procedures PROCEDURE proc_head IS declarations BEGIN commands END
+          | procedures PROCEDURE proc_head IS declarations BEGINS commands END
             {
                 $1->procedures.push_back(new ProcedureNode($3,$5,$7));
                 $$ = $1;
             }
-          | procedures PROCEDURE proc_head IS BEGIN commands END
+          | procedures PROCEDURE proc_head IS BEGINS commands END
             {
                 $1->procedures.push_back(new ProcedureNode($3,nullptr,$6));
                 $$= $1;
             }
           ;
 
-main: PROGRAM IS declarations BEGIN commands END
+main: PROGRAM IS declarations BEGINS commands END
       {
           $$ = new MainNode($3,$5);
       }
-    | PROGRAM IS BEGIN commands END
+    | PROGRAM IS BEGINS commands END
       {
           $$ = new MainNode(nullptr,$4);
       }
@@ -100,13 +101,13 @@ main: PROGRAM IS declarations BEGIN commands END
 
 commands: commands command
           {   
-              $1->commands.push_back($2);
+              $1->body.push_back($2);
               $$ = $1;
           }
         | command
           {
               $$ = new CommandsNode();
-              $$->commands.push_back($1);
+              $$->body.push_back($1);
           }
         ;
 
@@ -306,21 +307,23 @@ int main(int argc, char** argv) {
     }
 
     // Otwieramy plik z kodem do przetworzenia
-    std::ifstream input_file(argv[1]);
+    FILE *input_file = fopen(argv[1], "r");
     if (!input_file) {
         std::cerr << "Nie można otworzyć pliku!" << std::endl;
         return -1;
     }
 
     // Ustawiamy yyin na plik wejściowy
-    yyin = stdin; // Alternatywnie, jeśli chcesz wczytywać z innego źródła
-    std::cin.rdbuf(input_file.rdbuf()); // Zastępujemy standardowy strumień wejściowy plikiem
+    yyin = input_file;
 
     std::cout << "### \x1b[34mCompiler is running...\x1b[0m ###" << std::endl;
 
     yyparse(); // Parsowanie kodu
 
-    root->traverse(); // Przetwarzanie drzewa
+    if (root != nullptr) {
+        root->traverse(); // Przetwarzanie drzewa, jeśli zostało zbudowane
+    }
 
+    fclose(input_file); // Zamykamy plik po przetworzeniu
     return 0;
 }

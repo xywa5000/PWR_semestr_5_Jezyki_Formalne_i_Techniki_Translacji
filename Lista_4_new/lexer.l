@@ -3,7 +3,13 @@
 
 %{
 
-// #includes
+#include <iostream>
+#include <vector>
+#include <memory>
+#include <cstring>
+
+#include "ast_tree.hpp"
+#include "parser.tab.h"
 
 %}
 
@@ -16,7 +22,7 @@ PUNCT                   [\(\)\:\;\[\],]
 %%
 "PROCEDURE"             { return PROCEDURE; }
 "IS"                    { return IS;}
-"BEGIN"                 { return BEGIN; }
+"BEGINS"                 { return BEGINS; }
 "END"                   { return END; }
 "PROGRAM"               { return PROGRAM; }
 
