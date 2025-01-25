@@ -69,6 +69,7 @@ PUNCT                   [\(\)\:\;\[\],]
                             return pidentifier;
                         }
 {DIGIT}+                { yylval.num = std::stoll(yytext); return num; }
+"-"{DIGIT}+             { yylval.num = std::stoll(yytext); return num; }
 {PUNCT}                 { return yytext[0]; }
 
 "#"                     { BEGIN(COMMENT); }
