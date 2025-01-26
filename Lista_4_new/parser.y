@@ -6,6 +6,8 @@
 #include <memory>
 
 #include "ast_tree.hpp"
+#include "semantic_analyser.hpp"
+#include "memory_allocator.hpp"
 
 extern int yylex();
 extern FILE *yyin;
@@ -14,6 +16,7 @@ extern char* yytext;
 
 std::vector<std::string> code;
 ProgramNode * root;
+Memory * memory;
 
 void yyerror(const char *s) {
     std::cerr << "Error at line " << yylineno << ": " << s << std::endl;
@@ -319,6 +322,8 @@ int main(int argc, char** argv) {
     std::cout << "### \x1b[34mCompiler is running...\x1b[0m ###" << std::endl;
 
     yyparse(); // Parsowanie kodu
+
+    memory = new Memory();
 
     if (root != nullptr) {
         root->traverse(); // Przetwarzanie drzewa, jeśli zostało zbudowane
