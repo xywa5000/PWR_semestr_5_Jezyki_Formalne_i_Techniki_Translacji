@@ -7,8 +7,8 @@
 #include "memory_allocator.hpp"
 #include "ast_tree.hpp"
 
+bool semanticAnalyser(NodeAST * curr, Memory * memory);
 
-void runSemanticAnalyser(ProgramNode * root, Memory * memory);
-
+bool runSemanticAnalyser(ProgramNode * root, Memory * memory);
 
 #endif // SEMANTIC_ANALYSER_HPP

@@ -324,10 +324,14 @@ int main(int argc, char** argv) {
     yyparse(); // Parsowanie kodu
 
     memory = new Memory();
+    Memory* memory = new Memory();
 
     if (root != nullptr) {
         root->traverse(); // Przetwarzanie drzewa, jeśli zostało zbudowane
     }
+
+    runSemanticAnalyser(root, memory);
+    memory->printMemory();
 
     fclose(input_file); // Zamykamy plik po przetworzeniu
     return 0;
