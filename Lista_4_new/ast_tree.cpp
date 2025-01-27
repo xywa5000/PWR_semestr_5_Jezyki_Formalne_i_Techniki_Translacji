@@ -13,6 +13,10 @@ void ValueNode::traverse(int indent) const {
     printWithIndent("ValueNode: " + std::to_string(value), indent);
 }
 
+std::string ValueNode::type() const {
+    return "ValueNode";
+}
+
 // Implementation of IdentifierNode
 IdentifierNode::IdentifierNode(std::string* idName)
     : name(idName), index(nullptr) {}
@@ -25,6 +29,10 @@ void IdentifierNode::traverse(int indent) const {
     if (index) {
         index->traverse(indent + 1);
     }
+}
+
+std::string IdentifierNode::type() const {
+    return "IdentifierNode";
 }
 
 // Implementation of BinaryExpressionNode
@@ -41,6 +49,10 @@ void BinaryExpressionNode::traverse(int indent) const {
     }
 }
 
+std::string BinaryExpressionNode::type() const {
+    return "BinaryExpressionNode";
+}
+
 // Implementation of ConditionNode
 ConditionNode::ConditionNode(ExpressionNode* left, ExpressionNode* right, std::string op)
     : leftOperand(left), rightOperand(right), opr(op) {}
@@ -53,6 +65,10 @@ void ConditionNode::traverse(int indent) const {
     if (rightOperand) {
         rightOperand->traverse(indent + 1);
     }
+}
+
+std::string ConditionNode::type() const {
+    return "ConditionNode";
 }
 
 // Implementation of DeclarationNode
@@ -69,12 +85,20 @@ void DeclarationNode::traverse(int indent) const {
     printWithIndent("ArrayBegin: " + std::to_string(arrayBegin) + " ArrayEnd: " + std::to_string(arrayEnd), indent + 1);
 }
 
+std::string DeclarationNode::type() const {
+    return "DeclarationNode";
+}
+
 // Implementation of CommandsNode
 void CommandsNode::traverse(int indent) const {
     printWithIndent("CommandsNode:", indent);
     for (const auto& c : body) {
          c->traverse(indent + 1);
     }
+}
+
+std::string CommandsNode::type() const {
+    return "CommandsNode";
 }
 
 // Implementation of ReadNode
@@ -87,6 +111,10 @@ void ReadNode::traverse(int indent) const {
     }
 }
 
+std::string ReadNode::type() const {
+    return "ReadNode";
+}
+
 // Implementation of WriteNode
 WriteNode::WriteNode(ExpressionNode* expr) : expression(expr) {}
 
@@ -97,12 +125,20 @@ void WriteNode::traverse(int indent) const {
     }
 }
 
+std::string WriteNode::type() const {
+    return "WriteNode";
+}
+
 // Implementation of ProcedureCallArguments
 void ProcedureCallArguments::traverse(int indent) const {
     printWithIndent("ProcedureCallArguments:", indent);
     for (const auto& c : args) {
          c->traverse(indent + 1);
     }
+}
+
+std::string ProcedureCallArguments::type() const {
+    return "ProcedureCallArguments";
 }
 
 // Implementation of ProcedureCallNode
@@ -114,6 +150,10 @@ void ProcedureCallNode::traverse(int indent) const {
     if (arguments) {
         arguments->traverse(indent + 1);
     }
+}
+
+std::string ProcedureCallNode::type() const {
+    return "ProcedureCallNode";
 }
 
 // Implementation of RepeatUntilNode
@@ -128,6 +168,10 @@ void RepeatUntilNode::traverse(int indent) const {
     if (commands) {
         commands->traverse(indent + 1);
     }
+}
+
+std::string RepeatUntilNode::type() const {
+    return "RepeatUntilNode";
 }
 
 // Implementation of ForUpNode
@@ -147,6 +191,10 @@ void ForUpNode::traverse(int indent) const {
     }
 }
 
+std::string ForUpNode::type() const {
+    return "ForUpNode";
+}
+
 // Implementation of ForDownNode
 ForDownNode::ForDownNode(std::string * i, ExpressionNode* begin, ExpressionNode* end, CommandsNode* body)
     : iterator(i), from(begin), to(end), commands(body) {}
@@ -164,6 +212,10 @@ void ForDownNode::traverse(int indent) const {
     }
 }
 
+std::string ForDownNode::type() const {
+    return "ForDownNode";
+}
+
 // Implementation of WhileNode
 WhileNode::WhileNode(ConditionNode* cond, CommandsNode* body)
     : condition(cond), commands(body) {}
@@ -176,6 +228,10 @@ void WhileNode::traverse(int indent) const {
     if (commands) {
         commands->traverse(indent + 1);
     }
+}
+
+std::string WhileNode::type() const {
+    return "WhileNode";
 }
 
 // Implementation of IfNode
@@ -197,6 +253,10 @@ void IfNode::traverse(int indent) const {
     }
 }
 
+std::string IfNode::type() const {
+    return "IfNode";
+}
+
 // Implementation of AssignmentNode
 AssignmentNode::AssignmentNode(IdentifierNode* id, ExpressionNode* expr)
     : identifier(id), expression(expr) {}
@@ -211,12 +271,20 @@ void AssignmentNode::traverse(int indent) const {
     }
 }
 
+std::string AssignmentNode::type() const {
+    return "AssignmentNode";
+}
+
 // Implementation of DeclarationsNode
 void DeclarationsNode::traverse(int indent) const {
     printWithIndent("DeclarationsNode:", indent);
     for (const auto& c : declarations) {
          c->traverse(indent + 1);
     }
+}
+
+std::string DeclarationsNode::type() const {
+    return "DeclarationsNode";
 }
 
 // Implementation of MainNode
@@ -229,6 +297,11 @@ void MainNode::traverse(int indent) const {
     body->traverse(indent + 1);
 }
 
+std::string MainNode::type() const {
+    return "MainNode";
+}
+
+
 // Implementation of ArgumentNode
 ArgumentNode::ArgumentNode(std::string* argName, bool arrayFlag)
     : argumentName(argName), isArray(arrayFlag) {}
@@ -237,6 +310,11 @@ void ArgumentNode::traverse(int indent) const {
     printWithIndent("ArgumentNode: " + (argumentName ? *argumentName : "<null>") + " IsArray: " + std::to_string(isArray), indent);
 }
 
+std::string ArgumentNode::type() const {
+    return "ArgumentNode";
+}
+
+
 
 // ArgumentsNode::traverse ??
 void ArgumentsNode::traverse(int indent) const { 
@@ -244,6 +322,10 @@ void ArgumentsNode::traverse(int indent) const {
     for (const auto& a : arguments) {
         a->traverse(indent + 1);
     }
+}
+
+std::string ArgumentsNode::type() const {
+    return "ArgumentsNode";
 }
 
 // Implementation of ProcedureHeadNode
@@ -255,6 +337,10 @@ void ProcedureHeadNode::traverse(int indent) const {
     if (arguments) {
         arguments->traverse(indent + 1);
     }
+}
+
+std::string ProcedureHeadNode::type() const {
+    return "ProcedureHeadNode";
 }
 
 // Implementation of ProcedureNode
@@ -274,12 +360,20 @@ void ProcedureNode::traverse(int indent) const {
     }
 }
 
+std::string ProcedureNode::type() const {
+    return "ProcedureNode";
+}
+
 // Implementation of ProceduresNode
 void ProceduresNode::traverse(int indent) const {
     printWithIndent("ProceduresNode:", indent);
     for (const auto& procedure : procedures) {
         procedure->traverse(indent + 1);
     }
+}
+
+std::string ProceduresNode::type() const {
+    return "ProceduresNode";
 }
 
 // Implementation of ProgramNode
@@ -304,3 +398,6 @@ void ProgramNode::traverse(int indent) const {
     }
 }
 
+std::string ProgramNode::type() const {
+    return "ProgramNode";
+}
