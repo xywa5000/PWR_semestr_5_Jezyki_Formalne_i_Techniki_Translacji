@@ -17,6 +17,7 @@ class VariableRow {
 
         VariableRow(std::string name, bool isArray, bool isIterator, long long begin = 0, long long end = 0, bool hasValue = false);
         ~VariableRow() = default;
+        void printVariableRow();
 };
 
 class ProcCallRow {
@@ -26,8 +27,8 @@ class ProcCallRow {
 
         ProcCallRow(std::string name, bool array);
         ~ProcCallRow() = default;
+        void printProcCallRow();
 };
-
 
 class Memory {
     public:
@@ -37,6 +38,7 @@ class Memory {
 
         Memory() = default;
         ~Memory() = default;
+        void printMemory();
 };
 
 #endif // MEMORY_ALLOCATOR_HPP
