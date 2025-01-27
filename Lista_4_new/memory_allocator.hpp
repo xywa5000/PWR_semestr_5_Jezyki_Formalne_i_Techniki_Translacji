@@ -15,7 +15,7 @@ class VariableRow {
         bool hasValue;
         
 
-        VariableRow(std::string name, bool isArray, bool isIterator, long long begin = 0, long long end = 0, bool hasValue = 0);
+        VariableRow(std::string name, bool isArray, bool isIterator, long long begin = 0, long long end = 0, bool hasValue = false);
         ~VariableRow() = default;
 };
 
