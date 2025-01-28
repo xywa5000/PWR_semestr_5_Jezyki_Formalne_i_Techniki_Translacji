@@ -16,7 +16,8 @@ extern char* yytext;
 
 std::vector<std::string> code;
 ProgramNode * root;
-Memory * memory;
+Memory * memory = new Memory();
+SemanticAnalyser * analyser = new SemanticAnalyser();
 
 void yyerror(const char *s) {
     std::cerr << "Error at line " << yylineno << ": " << s << std::endl;
@@ -170,7 +171,7 @@ proc_call: pidentifier '(' args ')'
 
 declarations: declarations ',' pidentifier
               {
-                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),-1,-1));
+                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),1,-1));
                   $$ = $1;
               }
             | declarations ',' pidentifier '[' num ':' num ']'
@@ -181,7 +182,7 @@ declarations: declarations ',' pidentifier
             | pidentifier
               {
                   $$ = new DeclarationsNode();
-                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),-1,-1));
+                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),1,-1));
               }
             | pidentifier '[' num ':' num ']'
               {
@@ -323,15 +324,12 @@ int main(int argc, char** argv) {
 
     yyparse(); // Parsowanie kodu
 
-    memory = new Memory();
-    Memory* memory = new Memory();
-
     if (root != nullptr) {
         root->traverse(); // Przetwarzanie drzewa, jeśli zostało zbudowane
     }
 
-    runSemanticAnalyser(root, memory);
-    memory->printMemory();
+    analyser->runSemanticAnalyser(root, memory); // Analiza sematyczna
+    memory->printMemory(); // Wypisanie stanu pamięci po analizie
 
     fclose(input_file); // Zamykamy plik po przetworzeniu
     return 0;

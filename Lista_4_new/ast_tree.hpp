@@ -78,7 +78,7 @@ class DeclarationNode : public NodeAST {
         long long arrayBegin;
         long long arrayEnd;
 
-        DeclarationNode(IdentifierNode * id, long long begin = -1, long long end = -1);
+        DeclarationNode(IdentifierNode * id, long long begin = 1, long long end = -1);
         virtual ~DeclarationNode() = default;
         virtual void traverse(int indent = 0) const override;
         virtual std::string type() const override;

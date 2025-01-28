@@ -7,8 +7,15 @@
 #include "memory_allocator.hpp"
 #include "ast_tree.hpp"
 
-bool semanticAnalyser(NodeAST * curr, Memory * memory);
-
-bool runSemanticAnalyser(ProgramNode * root, Memory * memory);
+class SemanticAnalyser {
+    public:
+        std::vector<std::string> errors;
+        SemanticAnalyser() = default;
+        bool runSemanticAnalyser(ProgramNode * root, Memory * memory);
+    protected:
+        void recursiveAnalyser(NodeAST * curr, Memory * memory);
+        void addError(int num);
+        void printErrors();
+};
 
 #endif // SEMANTIC_ANALYSER_HPP
