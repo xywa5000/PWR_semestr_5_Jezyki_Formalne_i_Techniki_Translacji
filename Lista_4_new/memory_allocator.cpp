@@ -3,6 +3,7 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <algorithm>
 
 VariableRow::VariableRow(std::string name, bool isArray, bool isIterator, long long begin, long long end, bool hasValue)
     : name(name), isArray(isArray), isIterator(isIterator), begin(begin), end(end), hasValue(hasValue) {}
@@ -46,4 +47,10 @@ void Memory::printMemory() {
     else{
         std::cout << "No procedures in memory." << std::endl;
     }
+}
+
+std::vector<VariableRow>::iterator Memory::findInStacks(std::string name) {
+    auto it = std::find_if(this->stacks[this->stacks.size() - 1].begin(), this->stacks[this->stacks.size() - 1].end(), [&name](const VariableRow& row) {
+            return row.name == name;
+        });
 }

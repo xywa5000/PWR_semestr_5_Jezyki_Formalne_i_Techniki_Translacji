@@ -39,6 +39,8 @@ class Memory {
         Memory() = default;
         ~Memory() = default;
         void printMemory();
+        bool checkDuplicates();
+        std::vector<VariableRow>::iterator findInStacks(std::string name);
 };
 
 #endif // MEMORY_ALLOCATOR_HPP
