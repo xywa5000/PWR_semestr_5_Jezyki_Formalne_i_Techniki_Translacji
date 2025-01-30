@@ -7,12 +7,100 @@
 #include "ast_tree.hpp"
 #include "semantic_analyser.hpp"
 
+void readTypeCheck(const IdentifierNode* argument, Memory* memory) {
+    std::vector<VariableRow>::iterator it = memory->findInStacks(*(argument->name));
+
+    if (it != memory->stacks[memory->stacks.size() - 1].end()){
+        if(it->isArray == true){
+            if(argument->index == nullptr){
+                std::cout << "ERROR: No given array index." << std::endl;
+            }
+            else if(argument->index->type() == "ValueNode"){
+                const ValueNode* value = dynamic_cast<const ValueNode*>(argument->index);
+                if(value->value >= it->begin && value->value <= it->end){
+                    it->hasValue = true;
+                }
+                else{
+                    std::cout << "ERROR: Given index is out of range." << std::endl;
+                }
+            }
+            else{
+                const IdentifierNode* variable = dynamic_cast<const IdentifierNode*>(argument->index);
+                std::vector<VariableRow>::iterator it_argument = memory->findInStacks(*(variable->name));
+                if (it_argument != memory->stacks[memory->stacks.size() - 1].end()){
+                    if(it_argument->hasValue == true){
+                        it->hasValue = true;
+                    }
+                    else{
+                        std::cout << "ERROR: Variable given as an index has no value." << std::endl;
+                    }
+                }
+                else{
+                    std::cout << "ERROR: Unknown variable argument name." << std::endl;
+                }
+            }
+        }
+        else{
+            if(it->isIterator == true){
+                std::cout << "ERROR: Iterator cannot be modified." << std::endl;
+            }
+            else if(argument->index == nullptr){
+                it->hasValue = true;
+            }
+            else{
+                std::cout << "ERROR: Variable is not an array." << std::endl;
+            }
+        }
+    } 
+    else{
+        std::cout << "ERROR: Unknown variable name." << std::endl;
+    }
+}
+
+void writeTypeCheck(const IdentifierNode* argument, Memory* memory) {
+    std::vector<VariableRow>::iterator it = memory->findInStacks(*(argument->name));
+    if(it == memory->stacks[memory->stacks.size() - 1].end()){
+        std::cout << "ERROR: Unknown variable name." << std::endl;
+    }
+    else{
+        if(it->isArray == true){
+            if(argument->index == nullptr){
+                std::cout << "ERROR: No given array index." << std::endl;
+            }
+            else if(argument->index->type() == "ValueNode"){
+                const ValueNode* value = dynamic_cast<const ValueNode*>(argument->index);
+                if(value->value < it->begin || value->value > it->end){
+                    std::cout << "ERROR: Given index is out of range." << std::endl;
+                }
+            }
+            else{
+                const IdentifierNode* variable = dynamic_cast<const IdentifierNode*>(argument->index);
+                std::vector<VariableRow>::iterator it_argument = memory->findInStacks(*(variable->name));
+                if (it_argument == memory->stacks[memory->stacks.size() - 1].end()){
+                    std::cout << "ERROR: Unknown variable argument name." << std::endl;
+                }
+                else if(it_argument->hasValue == false){
+                        std::cout << "ERROR: Variable given as an index has no value." << std::endl;
+                }
+            }
+        }
+        else{
+            if(argument->index != nullptr){
+                std::cout << "ERROR: Variable is not an array." << std::endl;
+            }
+            else if(it->hasValue == false){
+                std::cout << "ERROR: Variable has no value." << std::endl;
+            }
+        }
+    }
+}
+
 void SemanticAnalyser::addError(int num) {
     errors.push_back("error: " + std::to_string(num));
 }
 
 void SemanticAnalyser::printErrors() {
-    for(const auto msg : errors){
+    for(const auto &msg : errors){
         std::cout << msg << std::endl;
     }
 }
@@ -92,52 +180,105 @@ void SemanticAnalyser::recursiveAnalyser(NodeAST * curr, Memory * memory) {
     }
     else if(curr_type == "AssignmentNode"){
         std::cout << "#" << curr_type << std::endl;
+        const AssignmentNode* ptr = dynamic_cast<const AssignmentNode*>(curr);
+        const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->identifier);
+        readTypeCheck(argument, memory);
+        if(ptr->expression->type() == "BinaryExpressionNode"){
+            recursiveAnalyser(ptr->expression, memory);
+        }
+        else if(ptr->expression->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->expression);
+            writeTypeCheck(argument,memory);
+        }
     }
     else if(curr_type == "IfNode"){
         std::cout << "#" << curr_type << std::endl;
+        const IfNode* ptr = dynamic_cast<const IfNode*>(curr);
+        recursiveAnalyser(ptr->condition, memory);
+        recursiveAnalyser(ptr->thenCommands, memory);
+        if(ptr->elseCommands != nullptr){
+            recursiveAnalyser(ptr->elseCommands, memory);
+        }
     }
     else if(curr_type == "WhileNode"){
         std::cout << "#" << curr_type << std::endl;
+        const WhileNode* ptr = dynamic_cast<const WhileNode*>(curr);
+        recursiveAnalyser(ptr->condition, memory);
+        recursiveAnalyser(ptr->commands, memory);
     }
     else if(curr_type == "ForDownNode"){
         std::cout << "#" << curr_type << std::endl;
+        const ForDownNode* ptr = dynamic_cast<const ForDownNode*>(curr);
+        //Sprawdzenie from i to
+        if(ptr->from->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->from);
+            writeTypeCheck(argument,memory);
+        }
+        if(ptr->to->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->to);
+            writeTypeCheck(argument,memory);
+        }
+        //tworzenie iteratora
+        std::vector<VariableRow>::iterator it = memory->findInStacks(*(ptr->iterator));
+        if(it != memory->stacks[memory->stacks.size() - 1].end()){
+            std::cout << "ERROR: Name of iterator is used." << std::endl;
+        }
+        memory->stacks[memory->stacks.size() - 1].push_back(VariableRow(*(ptr->iterator), false, true, 1, -1, true));
+        //wykonanie bloku kodu
+        recursiveAnalyser(ptr->commands, memory);
+        //usunięcie iteratora po zakończeniu pętli
+        memory->stacks[memory->stacks.size() - 1].pop_back();
     }
     else if(curr_type == "ForUpNode"){
         std::cout << "#" << curr_type << std::endl;
+        const ForUpNode* ptr = dynamic_cast<const ForUpNode*>(curr);
+        //Sprawdzenie from i to
+        if(ptr->from->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->from);
+            writeTypeCheck(argument,memory);
+        }
+        if(ptr->to->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->to);
+            writeTypeCheck(argument,memory);
+        }
+        //tworzenie iteratora
+        std::vector<VariableRow>::iterator it = memory->findInStacks(*(ptr->iterator));
+        if(it != memory->stacks[memory->stacks.size() - 1].end()){
+            std::cout << "ERROR: Name of iterator is used." << std::endl;
+        }
+        memory->stacks[memory->stacks.size() - 1].push_back(VariableRow(*(ptr->iterator), false, true, 1, -1, true));
+        //wykonanie bloku kodu
+        recursiveAnalyser(ptr->commands, memory);
+        //usunięcie iteratora po zakończeniu pętli
+        memory->stacks[memory->stacks.size() - 1].pop_back();
     }
     else if(curr_type == "RepeatUntilNode"){
         std::cout << "#" << curr_type << std::endl;
+        const RepeatUntilNode* ptr = dynamic_cast<const RepeatUntilNode*>(curr);
+        recursiveAnalyser(ptr->commands, memory);
+        recursiveAnalyser(ptr->condition, memory);
     }
     else if(curr_type == "ProcedureCallNode"){
         std::cout << "#" << curr_type << std::endl;
+        //TODO
     }
     else if(curr_type == "ProcedureCallArguments"){
         std::cout << "#" << curr_type << std::endl;
+        //TODO
     }
     else if(curr_type == "WriteNode"){
         std::cout << "#" << curr_type << std::endl;
+        const WriteNode* ptr = dynamic_cast<const WriteNode*>(curr);
+        if(ptr->expression->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->expression);
+            writeTypeCheck(argument,memory);
+        }
     }
     else if(curr_type == "ReadNode"){
-        //DODAĆ OBSŁUGĘ TABLIC
         std::cout << "#" << curr_type << std::endl;
         const ReadNode* ptr = dynamic_cast<const ReadNode*>(curr);
-        std::string name = *(ptr->identifier->name);
-        std::cout << "##" << name << std::endl;
-        auto it = std::find_if(memory->stacks[memory->stacks.size() - 1].begin(), memory->stacks[memory->stacks.size() - 1].end(), [&name](const VariableRow& row) {
-            return row.name == name;
-        });
-
-        if (it != memory->stacks[memory->stacks.size() - 1].end()) {
-            if(it->isArray == true && ptr->identifier->index == nullptr) {
-                std::cout << "ERROR: Variable is an array." << std::endl;
-            }
-            else{
-                int index = std::distance(memory->stacks[memory->stacks.size() - 1].begin(), it);
-                memory->stacks[memory->stacks.size() - 1][index].hasValue = true;
-            }
-        } else {
-            std::cout << "ERROR: Unknown variable." << std::endl;
-        }
+        const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->identifier);
+        readTypeCheck(argument, memory);
     }
     else if(curr_type == "CommandsNode"){
         std::cout << "#" << curr_type << std::endl;
@@ -160,15 +301,35 @@ void SemanticAnalyser::recursiveAnalyser(NodeAST * curr, Memory * memory) {
     }
     else if(curr_type == "ConditionNode"){
         std::cout << "#" << curr_type << std::endl;
+        const ConditionNode* ptr = dynamic_cast<const ConditionNode*>(curr);
+        if(ptr->leftOperand->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->leftOperand);
+            writeTypeCheck(argument,memory);
+        }
+        if(ptr->rightOperand->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->rightOperand);
+            writeTypeCheck(argument,memory);
+        }
     }
     else if(curr_type == "BinaryExpressionNode"){
         std::cout << "#" << curr_type << std::endl;
+        const BinaryExpressionNode* ptr = dynamic_cast<const BinaryExpressionNode*>(curr);
+        if(ptr->leftOperand->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->leftOperand);
+            writeTypeCheck(argument,memory);
+        }
+        if(ptr->rightOperand->type() != "ValueNode"){
+            const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->rightOperand);
+            writeTypeCheck(argument,memory);
+        }
     }
     else if(curr_type == "IdentifierNode"){
         std::cout << "#" << curr_type << std::endl;
+        //not used
     }
     else if(curr_type == "ValueNode"){
         std::cout << "#" << curr_type << std::endl;
+        //not used
     }
     else{
         std::cout << "ERROR: Unknown node type." << std::endl;
