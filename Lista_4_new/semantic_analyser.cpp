@@ -95,6 +95,21 @@ void writeTypeCheck(const IdentifierNode* argument, Memory* memory) {
     }
 }
 
+void callTypeCheck(const IdentifierNode* argument, Memory* memory, size_t index, int i) {
+    std::vector<VariableRow>::iterator it = memory->findInStacks(*(argument->name));
+    if(it == memory->stacks[memory->stacks.size() - 1].end()){
+        std::cout << "ERROR: Unknown argument name." << std::endl;
+    }
+    else{
+        if(it->isArray == true && !memory->calls[index][i].isArray){
+            std::cout << "ERROR: An variable is required as an argument." << std::endl;
+        }
+        else if(it->isArray == false && memory->calls[index][i].isArray){
+            std::cout << "ERROR: An array is required as an argument." << std::endl;
+        }
+    }
+}
+
 void SemanticAnalyser::addError(int num) {
     errors.push_back("error: " + std::to_string(num));
 }
@@ -260,11 +275,26 @@ void SemanticAnalyser::recursiveAnalyser(NodeAST * curr, Memory * memory) {
     }
     else if(curr_type == "ProcedureCallNode"){
         std::cout << "#" << curr_type << std::endl;
-        //TODO
+        const ProcedureCallNode* ptr = dynamic_cast<const ProcedureCallNode*>(curr);
+        std::vector<std::string>::iterator it = memory->findInNames(*(ptr->procedureName));
+        if(it == memory->names.end()){
+            std::cout << "ERROR: Unknown procedure name." << std::endl;
+        }
+        else if(it == memory->names.end() - 1){
+            std::cout << "ERROR: Recursive call is not allowed." << std::endl;
+        }
+        size_t index = std::distance(memory->names.begin(), it);
+        if(memory->calls[index].size() != ptr->arguments->args.size()){
+            std::cout << "ERROR: Wrong number of parameters." << std::endl;
+        }
+        for(int i = 0; i < ptr->arguments->args.size(); i++){
+            const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(ptr->arguments->args[i]);
+            callTypeCheck(tmp, memory, index, i);
+        }
     }
     else if(curr_type == "ProcedureCallArguments"){
         std::cout << "#" << curr_type << std::endl;
-        //TODO
+        //not used
     }
     else if(curr_type == "WriteNode"){
         std::cout << "#" << curr_type << std::endl;
