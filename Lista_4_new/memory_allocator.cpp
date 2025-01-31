@@ -9,7 +9,7 @@ VariableRow::VariableRow(std::string name, bool isArray, bool isIterator, long l
     : name(name), isArray(isArray), isIterator(isIterator), begin(begin), end(end), hasValue(hasValue) {}
 
 void VariableRow::printVariableRow() {
-    std::cout << "name: " << name << "; array: " << isArray << "; iterator: " << isIterator << "; begin: " << begin << "; end: " << end << "; value: " << hasValue;
+    std::cout << "name: " << name << "; array: " << isArray << "; iterator: " << isIterator << "; begin: " << begin << "; end: " << end << "; value: " << hasValue << "; firstIN: " << firstIn << "; firstOUT: " << firstOut;
 }
 
 ProcCallRow::ProcCallRow(std::string name, bool array)
@@ -52,5 +52,11 @@ void Memory::printMemory() {
 std::vector<VariableRow>::iterator Memory::findInStacks(std::string name) {
     auto it = std::find_if(this->stacks[this->stacks.size() - 1].begin(), this->stacks[this->stacks.size() - 1].end(), [&name](const VariableRow& row) {
             return row.name == name;
+        });
+}
+
+std::vector<std::string>::iterator Memory::findInNames(std::string name) {
+    auto it = std::find_if(this->names.begin(), this->names.end(), [&name](const std::string& row) {
+            return row == name;
         });
 }
