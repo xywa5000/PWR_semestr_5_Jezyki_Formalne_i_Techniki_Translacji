@@ -34,7 +34,18 @@ void MemoryArray::makeMemoryArray(Memory* memory) {
         for(const auto& var : procedure){
             memory_array.push_back(ArrayRow(iterator, var.name, memory->names[index], var.begin, var.isArray));
             // Sprawdzenie czy share == true
+            auto it = std::find_if(memory->calls[index].begin(), memory->calls[index].end(), [&](const ProcCallRow& row) {
+                return row.varName == var.name;
+            });
+            if (it != memory->calls[index].end()) {
+                memory_array[memory_array.size() - 1].share = true;
+            }
+            if(var.isArray == true && memory_array[memory_array.size() - 1].share == false){
+                iterator = iterator + var.end - var.begin;
+            }
+            iterator++;
         }
         index++;
     }
+    memory_array.push_back(ArrayRow(iterator, "END", "END", 0, 0));
 }
