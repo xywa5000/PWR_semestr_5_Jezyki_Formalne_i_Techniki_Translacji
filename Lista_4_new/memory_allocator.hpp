@@ -16,9 +16,6 @@ class VariableRow {
         bool hasValue;          //czy ma przypisaną wartość
         bool firstIn = false;   //czy do zmiennej przypisywana jest wartość
         bool firstOut = false;  //czy ze zmiennej odczytywana jest wartość
-        //TODO:
-        //checkDuplicates()
-        //firstIn and firstOut
 
         VariableRow(std::string name, bool isArray, bool isIterator, long long begin = 0, long long end = 0, bool hasValue = false);
         ~VariableRow() = default;

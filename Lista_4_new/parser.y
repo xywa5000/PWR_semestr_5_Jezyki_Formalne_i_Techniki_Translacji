@@ -8,6 +8,7 @@
 #include "ast_tree.hpp"
 #include "semantic_analyser.hpp"
 #include "memory_allocator.hpp"
+#include "memory_array.hpp"
 
 extern int yylex();
 extern FILE *yyin;
@@ -18,6 +19,7 @@ std::vector<std::string> code;
 ProgramNode * root;
 Memory * memory = new Memory();
 SemanticAnalyser * analyser = new SemanticAnalyser();
+MemoryArray * memory_array = new MemoryArray();
 
 void yyerror(const char *s) {
     std::cerr << "Error at line " << yylineno << ": " << s << std::endl;
@@ -354,6 +356,8 @@ int main(int argc, char** argv) {
 
     analyser->runSemanticAnalyser(root, memory); // Analiza sematyczna
     memory->printMemory(); // Wypisanie stanu pamięci po analizie
+    memory_array->makeMemoryArray(memory);
+    memory_array->printMemoryArray();
 
     fclose(input_file); // Zamykamy plik po przetworzeniu
     return 0;
