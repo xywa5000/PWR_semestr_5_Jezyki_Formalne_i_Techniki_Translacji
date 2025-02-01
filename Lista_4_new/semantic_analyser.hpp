@@ -14,6 +14,7 @@ class SemanticAnalyser {
         bool runSemanticAnalyser(ProgramNode * root, Memory * memory);
     protected:
         void recursiveAnalyser(NodeAST * curr, Memory * memory);
+        void controlInOut(std::vector<VariableRow>::iterator it, Memory* memory, bool isIn);
         void addError(int num);
         void printErrors();
 };

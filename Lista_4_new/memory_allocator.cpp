@@ -4,9 +4,14 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <unordered_set>
+#include <limits>
+
 
 VariableRow::VariableRow(std::string name, bool isArray, bool isIterator, long long begin, long long end, bool hasValue)
-    : name(name), isArray(isArray), isIterator(isIterator), begin(begin), end(end), hasValue(hasValue) {}
+    : name(name), isArray(isArray), isIterator(isIterator), begin(begin), end(end), hasValue(hasValue) {
+        if(isArray) this->hasValue = true;
+    }
 
 void VariableRow::printVariableRow() {
     std::cout << "name: " << name << "; array: " << isArray << "; iterator: " << isIterator << "; begin: " << begin << "; end: " << end << "; value: " << hasValue << "; firstIN: " << firstIn << "; firstOUT: " << firstOut;
@@ -17,6 +22,24 @@ ProcCallRow::ProcCallRow(std::string name, bool array)
 
 void ProcCallRow::printProcCallRow() {
     std::cout << "name: " << varName << "; array: " << isArray;
+}
+
+bool Memory::checkDuplicates() {
+    std::unordered_set<std::string> uniqueNames;
+    for (const auto& name : names) {
+        if (!uniqueNames.insert(name).second) {
+            return true;
+        }
+    }
+    for(const auto& vec : stacks){
+        std::unordered_set<std::string> uniqueStacks;
+        for (const auto& row : vec) {
+            if (!uniqueStacks.insert(row.name).second) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 void Memory::printMemory() {

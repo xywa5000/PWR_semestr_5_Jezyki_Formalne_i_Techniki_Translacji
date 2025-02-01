@@ -74,11 +74,11 @@ class ConditionNode : public NodeAST {
 class DeclarationNode : public NodeAST {
     public:
         IdentifierNode * identifier;
-        long long arraySize;
+        bool array;
         long long arrayBegin;
         long long arrayEnd;
 
-        DeclarationNode(IdentifierNode * id, long long begin = 1, long long end = -1);
+        DeclarationNode(IdentifierNode * id, long long begin, long long end, bool arr);
         virtual ~DeclarationNode() = default;
         virtual void traverse(int indent = 0) const override;
         virtual std::string type() const override;

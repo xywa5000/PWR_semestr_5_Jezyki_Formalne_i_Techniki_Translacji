@@ -171,23 +171,43 @@ proc_call: pidentifier '(' args ')'
 
 declarations: declarations ',' pidentifier
               {
-                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),1,-1));
+                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),1,-1,0));
                   $$ = $1;
               }
             | declarations ',' pidentifier '[' num ':' num ']'
               { 
-                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),$5,$7));
+                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),$5,$7,1));
+                  $$ = $1;
+              }
+            | declarations ',' pidentifier '[' SUB num ':' num ']'
+              { 
+                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),-$6,$8,1));
+                  $$ = $1;
+              }
+            | declarations ',' pidentifier '[' SUB num ':' SUB num ']'
+              { 
+                  $1->declarations.push_back(new DeclarationNode(new IdentifierNode($3),-$6,-$9,1));
                   $$ = $1;
               }
             | pidentifier
               {
                   $$ = new DeclarationsNode();
-                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),1,-1));
+                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),1,-1,0));
               }
             | pidentifier '[' num ':' num ']'
               {
                   $$ = new DeclarationsNode();
-                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),$3,$5));
+                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),$3,$5,1));
+              }
+            | pidentifier '[' SUB num ':' num ']'
+              {
+                  $$ = new DeclarationsNode();
+                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),-$4,$6,1));
+              }
+            | pidentifier '[' SUB num ':' SUB num ']'
+              {
+                  $$ = new DeclarationsNode();
+                  $$->declarations.push_back(new DeclarationNode(new IdentifierNode($1),-$4,-$7,1));
               }
             ;
 
@@ -280,6 +300,10 @@ condition: value EQ value
 value: num
        {
           $$ = new ValueNode($1);
+       }
+     | SUB num
+       {
+          $$ = new ValueNode(-$2);  // Obsługa unarnego minusa
        }
      | identifier
        {

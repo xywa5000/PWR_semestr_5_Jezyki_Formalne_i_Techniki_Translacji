@@ -72,10 +72,8 @@ std::string ConditionNode::type() const {
 }
 
 // Implementation of DeclarationNode
-DeclarationNode::DeclarationNode(IdentifierNode* id, long long begin, long long end)
-    : identifier(id), arrayBegin(begin), arrayEnd(end) {
-    arraySize = (begin <= end) ? (end - begin + 1) : -1;
-}
+DeclarationNode::DeclarationNode(IdentifierNode* id, long long begin, long long end, bool arr)
+    : identifier(id), arrayBegin(begin), arrayEnd(end) , array(arr) {}
 
 void DeclarationNode::traverse(int indent) const {
     printWithIndent("DeclarationNode:", indent);
