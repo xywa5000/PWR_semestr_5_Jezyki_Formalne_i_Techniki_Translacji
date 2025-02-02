@@ -17,7 +17,7 @@ class CodeIntermediateRow {
         std::string ET_out;
         long long argument;
 
-        CodeIntermediateRow() = default;
+        CodeIntermediateRow(long long num, std::string ET_in, std::string instruction, std::string ET_out, long long argument);
 };
 
 class CodeFinalRow {
@@ -31,14 +31,20 @@ class CodeFinalRow {
 
 class CodeGenerator {
     public:
+        std::string label = "A";
         std::vector<CodeIntermediateRow> code_intermediate;
         std::vector<CodeFinalRow> code_final;
 
         CodeGenerator() = default;
-        void runIntermediateCodeGenerator();
+        void runIntermediateCodeGenerator(ProgramNode * root, MemoryArray * memory_array);
         void runFinalCodeGenerator();
         void printIntermediateCode();
         void printFinalCode();
+        std::string nextLabel(std::string label);
+    protected:
+        void recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArray * memory_array, std::string curr_proc);
+        std::vector<ArrayRow>::iterator findInIntermediate(std::string name, std::string proc, MemoryArray* memory_array);
+        long long get_number_of(std::string name, std::string proc, MemoryArray* memory_array, IdentifierNode* argument);
 };
 
 #endif // CODE_GENERATOR_HPP
