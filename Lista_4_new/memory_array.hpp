@@ -16,11 +16,10 @@ class ArrayRow {
         bool share = false;
         long long begin;
         bool isArray;
+        bool isJump = false;
 
         ArrayRow(long long num, std::string name, std::string proc, long long begin, bool isArray);
 };
-
-
 
 class MemoryArray {
     public:

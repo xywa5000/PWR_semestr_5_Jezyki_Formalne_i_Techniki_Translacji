@@ -21,6 +21,7 @@ void MemoryArray::printMemoryArray() {
         std::cout << "begin: " << row.begin << "; ";
         std::cout << "isArray: " << row.isArray << "; ";
         std::cout << "share: " << row.share << "; ";
+        std::cout << "isJump: " << row.isJump << "; ";
         std::cout << std::endl;
     }
 }
@@ -45,6 +46,9 @@ void MemoryArray::makeMemoryArray(Memory* memory) {
             }
             iterator++;
         }
+        memory_array.push_back(ArrayRow(iterator, "rtrn", memory->names[index], 0, false));
+        memory_array[memory_array.size() - 1].isJump = true;
+        iterator++;
         index++;
     }
     memory_array.push_back(ArrayRow(iterator, "END", "END", 0, 0));

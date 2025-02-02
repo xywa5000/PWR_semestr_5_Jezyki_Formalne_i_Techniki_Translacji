@@ -9,6 +9,7 @@
 #include "semantic_analyser.hpp"
 #include "memory_allocator.hpp"
 #include "memory_array.hpp"
+#include "code_generator.hpp"
 
 extern int yylex();
 extern FILE *yyin;
@@ -20,6 +21,7 @@ ProgramNode * root;
 Memory * memory = new Memory();
 SemanticAnalyser * analyser = new SemanticAnalyser();
 MemoryArray * memory_array = new MemoryArray();
+CodeGenerator * generator = new CodeGenerator();
 
 void yyerror(const char *s) {
     std::cerr << "Error at line " << yylineno << ": " << s << std::endl;
@@ -354,10 +356,11 @@ int main(int argc, char** argv) {
         root->traverse(); // Przetwarzanie drzewa, jeśli zostało zbudowane
     }
 
-    analyser->runSemanticAnalyser(root, memory); // Analiza sematyczna
-    memory->printMemory(); // Wypisanie stanu pamięci po analizie
-    memory_array->makeMemoryArray(memory);
-    memory_array->printMemoryArray();
+    analyser->runSemanticAnalyser(root, memory);  // Analiza sematyczna
+    memory->printMemory();                        // Wypisanie stanu pamięci po analizie
+    memory_array->makeMemoryArray(memory);        // Tworzenie tablicy pamięci
+    memory_array->printMemoryArray();             // Wypisanie tablicy pamięci
+    generator->runIntermediateCodeGenerator(root, memory_array);
 
     fclose(input_file); // Zamykamy plik po przetworzeniu
     return 0;

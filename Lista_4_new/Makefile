@@ -3,8 +3,11 @@ FLAGS = -std=c++17 --pedantic -Wall -Wextra
 
 all: kompilator
 
-kompilator: parser.o lexer.o ast_tree.o memory_allocator.o semantic_analyser.o memory_array.o
-	$(CC) $(FLAGS) -o kompilator parser.o lexer.o ast_tree.o memory_allocator.o semantic_analyser.o memory_array.o
+kompilator: parser.o lexer.o ast_tree.o memory_allocator.o semantic_analyser.o memory_array.o code_generator.o
+	$(CC) $(FLAGS) -o kompilator parser.o lexer.o ast_tree.o memory_allocator.o semantic_analyser.o memory_array.o code_generator.o
+
+code_generator.o: code_generator.cpp
+	$(CC) $(FLAGS) -c code_generator.cpp
 
 memory_array.o: memory_array.cpp
 	$(CC) $(FLAGS) -c memory_array.cpp

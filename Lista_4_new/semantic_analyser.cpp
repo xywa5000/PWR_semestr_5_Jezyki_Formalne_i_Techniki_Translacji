@@ -158,7 +158,6 @@ void SemanticAnalyser::recursiveAnalyser(NodeAST * curr, Memory * memory) {
         }
         else{
             std::cout << "\x1b[31mERROR:\x1b[0m No main procedure." << std::endl;
-            
         }
     }
     else if(curr_type == "ProceduresNode"){
