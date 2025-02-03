@@ -309,6 +309,50 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
                         code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
                     }
                 }
+                else{
+                    const IdentifierNode* index = dynamic_cast<const IdentifierNode*>(argument->index);
+                    std::vector<ArrayRow>::iterator it_index = findInArrayRow(*(index->name), curr_proc, memory_array);
+                    if(it->isShare == false){
+                        if(it_index->isShare == false){
+                            //tab: local
+                            //index: local
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", 0));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
+                        }
+                        else{
+                            //tab: local
+                            //index: shared
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", 0));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
+                        }
+                    }
+                    else{
+                        if(it_index->isShare == false){
+                            //tab: shared
+                            //index: local
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", 0));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
+                        }
+                        else{
+                            //tab: shared
+                            //index: shared
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", 0));
+                            code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
+                        }
+                    }
+                }
             }
         }
     }
@@ -348,7 +392,52 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
                 }
             }
             else{
-
+                const IdentifierNode* index = dynamic_cast<const IdentifierNode*>(argument->index);
+                std::vector<ArrayRow>::iterator it_index = findInArrayRow(*(index->name), curr_proc, memory_array);
+                if(it->isShare == false){
+                    if(it_index->isShare == false){
+                        //tab: local
+                        //index: local
+                        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+                    }
+                    else{
+                        //tab: local
+                        //index: shared
+                        code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+                    }
+                }
+                else{
+                    if(it_index->isShare == false){
+                        //tab: shared
+                        //index: local
+                        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+                    }
+                    else{
+                        //tab: shared
+                        //index: shared
+                        code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+                    }
+                }
             }
         }
     }
