@@ -13,21 +13,21 @@ class ArrayRow {
         long long num;
         std::string name;
         std::string proc;
-        long long val = 0;
-        bool share = false;
-        long long begin;
+        bool isShare = false;
         bool isArray;
-        bool isJump = false;
+        bool hasValue;
+        long long value = 0;
 
-        ArrayRow(long long num, std::string name, std::string proc, long long begin, bool isArray);
+        ArrayRow(long long num, std::string name, std::string proc, bool isShare, bool isArray, bool hasValue, long long value);
 };
 
 class MemoryArray {
     public:
         std::vector<ArrayRow> memory_array;
+        long long start_number = 10;
 
         MemoryArray() = default;
-        void addVariable();
+        bool isArgument(std::string name, long long index_procedure, Memory* memory);
         void makeMemoryArray(Memory* memory);
         void printMemoryArray();
 };

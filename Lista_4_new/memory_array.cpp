@@ -9,60 +9,65 @@
 #include <unordered_set>
 #include <limits>
 
-ArrayRow::ArrayRow(long long num, std::string name, std::string proc, long long begin, bool isArray)
-    : num(num), name(name), proc(proc), begin(begin), isArray(isArray) {}
+ArrayRow::ArrayRow(long long num, std::string name, std::string proc, bool isShare, bool isArray, bool hasValue, long long value)
+    : num(num), name(name), proc(proc), isShare(isShare), isArray(isArray), hasValue(hasValue), value(value) {}
 
 
 void MemoryArray::printMemoryArray() {
     for(const auto& row : memory_array){
         std::cout << "num: " << row.num << "; ";
-        std::cout << "name: " << row.name << "; ";
         std::cout << "proc: " << row.proc << "; ";
-        std::cout << "begin: " << row.begin << "; ";
+        std::cout << "name: " << row.name << "; ";
+        std::cout << "isShare: " << row.isShare << "; ";
         std::cout << "isArray: " << row.isArray << "; ";
-        std::cout << "share: " << row.share << "; ";
-        std::cout << "isJump: " << row.isJump << "; ";
-        std::cout << "val: " << row.val << "; ";
+        std::cout << "isArray: " << row.isArray << "; ";
+        std::cout << "hasValue: " << row.hasValue << "; ";
+        std::cout << "value: " << row.value << "; ";
         std::cout << std::endl;
     }
 }
 
+bool MemoryArray::isArgument(std::string name, long long index_procedure, Memory* memory) {
+    for(const auto& var : memory->calls[index_procedure]){
+        if(var.varName == name){
+            return true;
+        }
+    }
+    return false;
+}
+
 void MemoryArray::makeMemoryArray(Memory* memory) {
     long long iterator = 10;
-    long long index = 0;
+    long long index_procedure = 0;
     for(const auto& procedure : memory->stacks){
-        // Pobiera index w stacks
-        // std::size_t index = std::distance(memory->stacks.begin(), std::find(memory->stacks.begin(), memory->stacks.end(), procedure));
+        long long index_var = 0;
         for(const auto& var : procedure){
-            auto it = std::find_if(memory->calls[index].begin(), memory->calls[index].end(), [&](const ProcCallRow& row) {
-                return row.varName == var.name;
-            });
-            if(var.isArray == true){
-                //memory_array.push_back(ArrayRow(iterator, var.name + "ADRESS", memory->names[index], var.begin, var.isArray));
-                //if(it == memory->calls[index].end()){
-                //    memory_array[memory_array.size() - 1].val = iterator + 2;
-                //}
-                //iterator++;
-                memory_array.push_back(ArrayRow(iterator, var.name + "BEGIN", memory->names[index], var.begin, var.isArray));
-                if(it == memory->calls[index].end()){
-                    memory_array[memory_array.size() - 1].val = var.begin;
+            bool isShare = isArgument(var.name, index_procedure, memory);
+            if(var.isArray){
+                if(!isShare){
+                    memory_array.push_back(ArrayRow(iterator, "ADRES", memory->names[index_procedure], isShare, var.isArray, false, 0));
+                    iterator++;
                 }
+                memory_array.push_back(ArrayRow(iterator, "BEGIN", memory->names[index_procedure], isShare, var.isArray, false, 0));
                 iterator++;
             }
-            memory_array.push_back(ArrayRow(iterator, var.name, memory->names[index], var.begin, var.isArray));
-            // Sprawdzenie czy share == true
-            if (it != memory->calls[index].end()) {
-                memory_array[memory_array.size() - 1].share = true;
-            }
-            if(var.isArray == true && memory_array[memory_array.size() - 1].share == false){
-                iterator = iterator + var.end - var.begin;
-            }
+            memory_array.push_back(ArrayRow(iterator, var.name, memory->names[index_procedure], isShare, var.isArray, false, 0));
             iterator++;
+            if(!isShare && var.isArray){
+                //BEGIN
+                memory_array[memory_array.size() - 2].hasValue = true;
+                memory_array[memory_array.size() - 2].value = var.begin;
+                //ADRES
+                memory_array[memory_array.size() - 3].hasValue = true;
+                memory_array[memory_array.size() - 3].value = iterator - 1;
+            }
+            if(var.isArray){
+                iterator = iterator + var.end - var.begin + 1;
+            }
         }
-        memory_array.push_back(ArrayRow(iterator, "RTRN", memory->names[index], 0, false));
-        memory_array[memory_array.size() - 1].isJump = true;
+        memory_array.push_back(ArrayRow(iterator, "RTRN", memory->names[index_procedure], false, false, false, 0));
         iterator++;
-        index++;
+        index_procedure++;
     }
-    memory_array.push_back(ArrayRow(iterator, "END", "END", 0, 0));
+    memory_array.push_back(ArrayRow(iterator, "END", "END", NULL, NULL, NULL, NULL));
 }
