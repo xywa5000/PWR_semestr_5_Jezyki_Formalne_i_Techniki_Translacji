@@ -22,6 +22,7 @@ void MemoryArray::printMemoryArray() {
         std::cout << "isArray: " << row.isArray << "; ";
         std::cout << "share: " << row.share << "; ";
         std::cout << "isJump: " << row.isJump << "; ";
+        std::cout << "val: " << row.val << "; ";
         std::cout << std::endl;
     }
 }
@@ -33,11 +34,23 @@ void MemoryArray::makeMemoryArray(Memory* memory) {
         // Pobiera index w stacks
         // std::size_t index = std::distance(memory->stacks.begin(), std::find(memory->stacks.begin(), memory->stacks.end(), procedure));
         for(const auto& var : procedure){
-            memory_array.push_back(ArrayRow(iterator, var.name, memory->names[index], var.begin, var.isArray));
-            // Sprawdzenie czy share == true
             auto it = std::find_if(memory->calls[index].begin(), memory->calls[index].end(), [&](const ProcCallRow& row) {
                 return row.varName == var.name;
             });
+            if(var.isArray == true){
+                //memory_array.push_back(ArrayRow(iterator, var.name + "ADRESS", memory->names[index], var.begin, var.isArray));
+                //if(it == memory->calls[index].end()){
+                //    memory_array[memory_array.size() - 1].val = iterator + 2;
+                //}
+                //iterator++;
+                memory_array.push_back(ArrayRow(iterator, var.name + "BEGIN", memory->names[index], var.begin, var.isArray));
+                if(it == memory->calls[index].end()){
+                    memory_array[memory_array.size() - 1].val = var.begin;
+                }
+                iterator++;
+            }
+            memory_array.push_back(ArrayRow(iterator, var.name, memory->names[index], var.begin, var.isArray));
+            // Sprawdzenie czy share == true
             if (it != memory->calls[index].end()) {
                 memory_array[memory_array.size() - 1].share = true;
             }
@@ -46,7 +59,7 @@ void MemoryArray::makeMemoryArray(Memory* memory) {
             }
             iterator++;
         }
-        memory_array.push_back(ArrayRow(iterator, "rtrn", memory->names[index], 0, false));
+        memory_array.push_back(ArrayRow(iterator, "RTRN", memory->names[index], 0, false));
         memory_array[memory_array.size() - 1].isJump = true;
         iterator++;
         index++;

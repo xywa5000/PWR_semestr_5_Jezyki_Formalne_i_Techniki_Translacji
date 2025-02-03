@@ -13,6 +13,7 @@ class ArrayRow {
         long long num;
         std::string name;
         std::string proc;
+        long long val = 0;
         bool share = false;
         long long begin;
         bool isArray;

@@ -16,7 +16,6 @@ extern FILE *yyin;
 extern int yylineno;
 extern char* yytext;
 
-std::vector<std::string> code;
 ProgramNode * root;
 Memory * memory = new Memory();
 SemanticAnalyser * analyser = new SemanticAnalyser();
@@ -322,6 +321,10 @@ identifier: pidentifier
           | pidentifier '[' num ']'
             {
                 $$ = new IdentifierNode($1, new ValueNode($3));
+            }
+          | pidentifier '[' SUB num ']'
+            {
+                $$ = new IdentifierNode($1, new ValueNode(-$4));
             }
           | pidentifier '[' pidentifier ']'
             {
