@@ -10,55 +10,47 @@
 #include "memory_array.hpp"
 #include "code_generator.hpp"
 
-// TODO: to verify
-std::string nextLabel(std::string label) {
-    int n = label.size();
-    int i = n - 1;
-    while (i >= 0 && label[i] == 'Z') {
-        label[i] = 'A';
-        --i;
-    }
-    if (i >= 0) {
-        label[i]++;
-    } else {
-        label = 'A' + label;
-    }
-    return label;
-}
 
-void CodeGenerator::printIntermediateCode() {
-    for(const auto& row : code_intermediate){
+void CodeGenerator::printCode() {
+    for(const auto& row : code){
         std::cout << "num: " << row.num << "; ";
         std::cout << "proc: " << row.proc << "; ";
-        std::cout << "ET_in: " << row.ET_in << "; ";
         std::cout << "instruction: " << row.instruction << "; ";
-        std::cout << "argument: " << row.argument << ";";
-        std::cout << "ET_out: " << row.ET_out << ";" << std::endl;
+        std::cout << "argument: " << row.argument << ";" << std::endl;
     }
 }
 
 void CodeGenerator::printFinalCode() {
+    bool flag = false;
+    long long counter = 0;
     for(const auto& row : code_final){
+        if(flag){
+            std::cout << counter << ": ";
+            counter++;
+        }
         std::cout << row.instruction << " ";
         std::cout << row.argument << std::endl;
     }
 }
 
-void CodeGenerator::transformIntermediateToFinal() {
-    for(const auto& row : code_intermediate){
+long long CodeGenerator::setIterator() {
+    current_instruction++;
+    return current_instruction - 1;
+}
+
+void CodeGenerator::transformToFinal() {
+    for(const auto& row : code){
         if(row.proc == "init" && row.instruction == "JUMP"){
             code_final.push_back(CodeFinalRow(row.instruction, findFirstWithLabel("main") - row.num));
-            std::cout << "HEEEEEEJ" <<std::endl;
         }
         else{
             code_final.push_back(CodeFinalRow(row.instruction, row.argument));
         }
-        
     }
 }
 
 long long CodeGenerator::findFirstWithLabel(std::string label) {
-    for(const auto& row : code_intermediate){
+    for(const auto& row : code){
         if(row.proc == label){
             return row.num;
         }
@@ -70,12 +62,29 @@ bool isLowercase(const std::string& str) {
     return std::all_of(str.begin(), str.end(), [](char c) { return c >= 'a' && c <= 'z'; });
 }
 
+long long findNameInFunction(MemoryArray* memory_array, const std::string& proc, int n){
+    long long index = 0;
+    std::cout << proc << std::endl;
+    for(const auto& row : memory_array->memory_array){
+        if(proc == row.proc && row.name != "BEGIN" && row.name != "ADRES" && row.name != "RTRN"){
+            index++;
+        }
+        if(index == n + 1){
+            std::cout << row.num << std::endl;
+            return row.num;
+        }
+    }
+    std::cout << "ERROR!!! " << n << std::endl;
+    return 0;
+}
+
 std::vector<ArrayRow>::iterator findNthByProc(MemoryArray* memory_array, const std::string& proc, int n) {
     int count = 0;
     return std::find_if(memory_array->memory_array.begin(), memory_array->memory_array.end(), [&proc, &count, n](const ArrayRow& row) {
         if (row.proc == proc && isLowercase(row.name)) {
             return count++ == n;  // Zwracamy true dla n-tego pasującego elementu
         }
+        std::cout << "ERROR!!!" << std::endl;
         return false;
     });
 }
@@ -92,70 +101,77 @@ std::vector<ArrayRow>::iterator findByNumber(long long num, MemoryArray* memory_
         });
 }
 
-CodeIntermediateRow::CodeIntermediateRow(long long num, std::string ET_in, std::string instruction, std::string ET_out, long long argument, std::string proc)
-    : num(num), ET_in(ET_in), instruction(instruction), ET_out(ET_out), argument(argument), proc(proc) {}
+CodeRow::CodeRow(long long num, std::string proc, std::string instruction, long long argument)
+    : num(num), proc(proc), instruction(instruction), argument(argument) {}
 
 CodeFinalRow::CodeFinalRow(std::string instruction, long long argument)
     : instruction(instruction), argument(argument) {}
 
-void CodeGenerator::recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArray * memory_array, std::string curr_proc) {
+
+
+void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_array, std::string curr_proc) {
+
     std::string curr_type = curr->type();
+    
     if(curr_type == "ProgramNode"){
         std::cout << "#" << curr_type << std::endl;
         const ProgramNode* ptr = dynamic_cast<const ProgramNode*>(curr);
-        code_intermediate.push_back(CodeIntermediateRow(-1, "", "", "", NULL, ""));
         for(const auto& row : memory_array->memory_array){
-            if(row.share == false && row.isArray == true){
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SET", "", row.val, "init"));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", row.num, "init"));
+            if(row.isShare == false && row.isArray == true && row.hasValue == true && row.name == "BEGIN"){
+                code.push_back(CodeRow(setIterator(), "init", "SET", row.value));
+                code.push_back(CodeRow(setIterator(), "init", "STORE", row.num));
+            }
+            if(row.isShare == false && row.isArray == true && row.hasValue == true && row.name == "ADRES"){
+                code.push_back(CodeRow(setIterator(), "init", "SET", row.num + 2));
+                code.push_back(CodeRow(setIterator(), "init", "STORE", row.num));
             }
         }
-        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "JUMP", "", NULL, "init"));
+        code.push_back(CodeRow(setIterator(), "init", "JUMP", NULL));
         if(ptr->procedures != nullptr){
-            recursiveIntermediateCodeGenerator(ptr->procedures, memory_array, curr_proc);
+            recursiveCodeGenerator(ptr->procedures, memory_array, curr_proc);
         }
-        recursiveIntermediateCodeGenerator(ptr->mainBlock, memory_array, "main");
+        recursiveCodeGenerator(ptr->mainBlock, memory_array, "main");
     }
     else if(curr_type == "ProceduresNode"){
         std::cout << "#" << curr_type << std::endl;
         const ProceduresNode* ptr = dynamic_cast<const ProceduresNode*>(curr);
         if(!ptr->procedures.empty()){
             for (ProcedureNode* procedure : ptr->procedures) {
-                recursiveIntermediateCodeGenerator(procedure, memory_array, curr_proc);
+                recursiveCodeGenerator(procedure, memory_array, curr_proc);
             }
         }
     }
     else if(curr_type == "ProcedureNode"){
         std::cout << "#" << curr_type << std::endl;
         const ProcedureNode* ptr = dynamic_cast<const ProcedureNode*>(curr);
-        recursiveIntermediateCodeGenerator(ptr->commands, memory_array, *(ptr->arguments->name));
+        recursiveCodeGenerator(ptr->commands, memory_array, *(ptr->arguments->name));
         std::vector<ArrayRow>::iterator it = findInArrayRow("RTRN", *(ptr->arguments->name), memory_array);
-        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "RTRN", "", it->num, *(ptr->arguments->name)));
+        code.push_back(CodeRow(setIterator(), *(ptr->arguments->name), "RTRN", it->num));
     }
     else if(curr_type == "ProcedureHeadNode"){
         std::cout << "#" << curr_type << std::endl;
-        const ProcedureHeadNode* ptr = dynamic_cast<const ProcedureHeadNode*>(curr);
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
     }
     else if(curr_type == "ArgumentsNode"){
         std::cout << "#" << curr_type << std::endl;
-        const ArgumentsNode* ptr = dynamic_cast<const ArgumentsNode*>(curr);
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
 }
     else if(curr_type == "ArgumentNode"){
         std::cout << "#" << curr_type << std::endl;
-        const ArgumentNode* ptr = dynamic_cast<const ArgumentNode*>(curr);
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
 }
     else if(curr_type == "MainNode"){
         std::cout << "#" << curr_type << std::endl;
         const MainNode* ptr = dynamic_cast<const MainNode*>(curr);
-        recursiveIntermediateCodeGenerator(ptr->body, memory_array, curr_proc);
-        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "HALT", "", NULL, curr_proc));
+        recursiveCodeGenerator(ptr->body, memory_array, curr_proc);
+        code.push_back(CodeRow(setIterator(), curr_proc, "HALT", NULL));
     }
     else if(curr_type == "DeclarationsNode"){
         std::cout << "#" << curr_type << std::endl;
-        const DeclarationsNode* ptr = dynamic_cast<const DeclarationsNode*>(curr);
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
     }
     else if(curr_type == "AssignmentNode"){
@@ -186,121 +202,111 @@ void CodeGenerator::recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArr
         std::cout << "#" << curr_type << std::endl;
         const ProcedureCallNode* ptr = dynamic_cast<const ProcedureCallNode*>(curr);
         std::string call_name = *(ptr->procedureName);
+        //test
+        for(int i = 0; i < ptr->arguments->args.size(); i++){
+            const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(ptr->arguments->args[i]);
+            std::cout << *(tmp->name) << std::endl;
+        }
+        //end
         for(int i = 0; i < ptr->arguments->args.size(); i++){
             const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(ptr->arguments->args[i]);
             std::vector<ArrayRow>::iterator it_call = findInArrayRow(*(tmp->name), curr_proc, memory_array);
+            /*
             std::vector<ArrayRow>::iterator it_proc = findNthByProc(memory_array, call_name, i);
-            if(it_call->share == false){
-                it_proc->val = it_call->num;
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SET", "", it_call->num, curr_proc));
+            if(it_call->isShare == false && it_call->isArray == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num));
             }
-            else{
-                it_proc->val = it_call->val;
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it_call->num, curr_proc));
+            else if(it_call->isShare == true && it_call->isArray == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num));
             }
-            code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", it_proc->num, curr_proc));
-            if(it_call->isArray == true){
-                if(it_call->share == false){
-                    std::vector<ArrayRow>::iterator it_call_begin = findInArrayRow(*(tmp->name) + "BEGIN", curr_proc, memory_array);
-                    std::vector<ArrayRow>::iterator it_proc_begin = findInArrayRow(it_proc->name + "BEGIN", call_name, memory_array);
-                    it_proc_begin->val = it_call_begin->val;
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOAD", "", it_call_begin->num, curr_proc));
-                }
-                else{
-                    std::vector<ArrayRow>::iterator it_call_begin = findInArrayRow(*(tmp->name) + "BEGIN", curr_proc, memory_array);
-                    std::vector<ArrayRow>::iterator it_proc_begin = findInArrayRow(it_proc->name + "BEGIN", call_name, memory_array);
-                    it_proc_begin->val = it_call_begin->val;
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it_call_begin->num, curr_proc));
-                }
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", it_proc->num - 1, curr_proc));
+            else if(it_call->isShare == false && it_call->isArray == true){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num)); //tu błąd!!!
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num - 1));
             }
+            else{ //it_call->isShare == true && it_call->isArray == true
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num - 1));
+            }
+            */
+           //begin test
+           long long it_proc = findNameInFunction(memory_array, call_name, i);
+           if(it_call->isShare == false && it_call->isArray == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc));
+            }
+            else if(it_call->isShare == true && it_call->isArray == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc));
+            }
+            else if(it_call->isShare == false && it_call->isArray == true){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num - 2));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc)); //tu błąd!!!
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc - 1));
+            }
+            else{ //it_call->isShare == true && it_call->isArray == true
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc));
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc - 1));
+            }
+            //end test
         }
-        std::vector<ArrayRow>::iterator it = findInArrayRow("RTRN", call_name, memory_array);
-        it->val = code_intermediate.size() + 2;
-        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SET", "", code_intermediate.size() + 2, curr_proc));
-        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", it->num, curr_proc));
-        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "JUMP", "", findFirstWithLabel(call_name) - (code_intermediate[code_intermediate.size() - 1].num + 1), curr_proc));
-        
-        
+        code.push_back(CodeRow(setIterator(), curr_proc, "SET", current_instruction + 3));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", findInArrayRow("RTRN", call_name, memory_array)->num));
+        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", findFirstWithLabel(call_name) - current_instruction));
     }
     else if(curr_type == "ProcedureCallArguments"){
         std::cout << "#" << curr_type << std::endl;
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
     }
     else if(curr_type == "WriteNode"){
         std::cout << "#" << curr_type << std::endl;
         const WriteNode* ptr = dynamic_cast<const WriteNode*>(curr);
         if(ptr->expression->type() == "ValueNode"){
-            const ValueNode* tmp = dynamic_cast<const ValueNode*>(ptr->expression);
-            code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SET", "", tmp->value, curr_proc));
-            code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
+            const ValueNode* it = dynamic_cast<const ValueNode*>(ptr->expression);
+            code.push_back(CodeRow(setIterator(), curr_proc, "SET", it->value));
+            code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
         }
         else{
             const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->expression);
             std::vector<ArrayRow>::iterator it = findInArrayRow(*(argument->name), curr_proc, memory_array);
-            if(it->isArray == false){
-                //variable:
-                if(it->share == false){
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", it->num, curr_proc));
+            if(argument->index == nullptr){
+                //variable
+                if(it->isShare == false){
+                    code.push_back(CodeRow(setIterator(), curr_proc, "PUT", it->num));
                 }
                 else{
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
                 }
             }
             else{
-                //array:
-                //not share + val
-                if(it->share == false && argument->index->type() == "ValueNode"){
-                    const ValueNode* tmp = dynamic_cast<const ValueNode*>(argument->index);
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", it->num + tmp->value - it->begin, curr_proc));
-                }
-                //share + val
-                else if(it->share == true && argument->index->type() == "ValueNode"){
-                    const ValueNode* tmp = dynamic_cast<const ValueNode*>(argument->index);
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SET", "", tmp->value, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADDI", "", it->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUBI", "", it->num - 1, curr_proc));
-                    //code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", 0, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
-                }
-                //not share + var
-                else if(it->share == false && argument->index->type() == "IdentifierNode"){
-                    const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(argument->index);
-                    std::vector<ArrayRow>::iterator it_tmp = findInArrayRow(*(tmp->name), curr_proc, memory_array);
-                    if(it_tmp->share == false){
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOAD", "", it->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADD", "", it_tmp->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUB", "", it->num - 1, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", 0, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
+                //array
+                if(argument->index->type() == "ValueNode"){
+                    const ValueNode* index = dynamic_cast<const ValueNode*>(argument->index);
+                    if(it->isShare == false){
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SET", index->value));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                        //code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", 0));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
                     }
                     else{
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOAD", "", it->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADDI", "", it_tmp->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUB", "", it->num - 1, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", 0, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
-
-                    }
-                }
-                //share + var
-                else if(it->share == true && argument->index->type() == "IdentifierNode"){
-                    const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(argument->index);
-                    std::vector<ArrayRow>::iterator it_tmp = findInArrayRow(*(tmp->name), curr_proc, memory_array);
-                    if(it_tmp->share == false){
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADD", "", it_tmp->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUBI", "", it->num - 1, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", 0, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
-                    }
-                    else{
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADDI", "", it_tmp->num, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUBI", "", it->num - 1, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", 0, curr_proc));
-                        code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "PUT", "", 0, curr_proc));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SET", index->value));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                        //code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", 0));
+                        code.push_back(CodeRow(setIterator(), curr_proc, "PUT", 0));
                     }
                 }
             }
@@ -312,72 +318,37 @@ void CodeGenerator::recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArr
         const IdentifierNode* argument = dynamic_cast<const IdentifierNode*>(ptr->identifier);
         std::vector<ArrayRow>::iterator it = findInArrayRow(*(argument->name), curr_proc, memory_array);
         if(it->isArray == false){
-            if(it->share == false){
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", it->num, curr_proc));
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "GET", it->num));
             }
             else{
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", 0, curr_proc));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STOREI", "", it->num, curr_proc));
+                code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", it->num));
             }
         }
         else{
-            //array:
-            //not share + val
-            if(it->share == false && argument->index->type() == "ValueNode"){
-                const ValueNode* tmp = dynamic_cast<const ValueNode*>(argument->index);
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", it->num + tmp->value - it->begin, curr_proc));
-            }
-            //share + val
-            else if(it->share == true && argument->index->type() == "ValueNode"){
-                const ValueNode* tmp = dynamic_cast<const ValueNode*>(argument->index);
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SET", "", tmp->value, curr_proc));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADDI", "", it->num, curr_proc));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUBI", "", it->num - 1, curr_proc));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", 1, curr_proc));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", 0, curr_proc));
-                code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STOREI", "", 1, curr_proc));
-            }
-            //not share + var
-            else if(it->share == false && argument->index->type() == "IdentifierNode"){
-                const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(argument->index);
-                std::vector<ArrayRow>::iterator it_tmp = findInArrayRow(*(tmp->name), curr_proc, memory_array);
-                if(it_tmp->share == false){
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOAD", "", it->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADD", "", it_tmp->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUB", "", it->num - 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", 0, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STOREI", "", 1, curr_proc));
+            if(argument->index->type() == "ValueNode"){
+                const ValueNode* index = dynamic_cast<const ValueNode*>(argument->index);
+                // READ argument[index]
+                if(it->isShare == false){
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SET", index->value));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
                 }
                 else{
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOAD", "", it->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADDI", "", it_tmp->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUB", "", it->num - 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", 0, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STOREI", "", 1, curr_proc));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SET", index->value));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "GET", 0));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
                 }
             }
-            //share + var
-            else if(it->share == true && argument->index->type() == "IdentifierNode"){
-                const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(argument->index);
-                std::vector<ArrayRow>::iterator it_tmp = findInArrayRow(*(tmp->name), curr_proc, memory_array);
-                if(it_tmp->share == false){
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADD", "", it_tmp->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUBI", "", it->num - 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", 0, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STOREI", "", 1, curr_proc));
-                }
-                else{
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "LOADI", "", it->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "ADDI", "", it_tmp->num, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "SUBI", "", it->num - 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STORE", "", 1, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "GET", "", 0, curr_proc));
-                    code_intermediate.push_back(CodeIntermediateRow(code_intermediate[code_intermediate.size() - 1].num + 1, "", "STOREI", "", 1, curr_proc));
-                }
+            else{
+
             }
         }
     }
@@ -386,13 +357,13 @@ void CodeGenerator::recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArr
         const CommandsNode* ptr = dynamic_cast<const CommandsNode*>(curr);
         if(!ptr->body.empty()){
             for(int i = 0; i < ptr->body.size(); i++){
-                recursiveIntermediateCodeGenerator(ptr->body[i], memory_array, curr_proc);
+                recursiveCodeGenerator(ptr->body[i], memory_array, curr_proc);
             }
         }
     }
     else if(curr_type == "DeclarationNode"){
         std::cout << "#" << curr_type << std::endl;
-        const DeclarationNode* ptr = dynamic_cast<const DeclarationNode*>(curr);
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
     }
     else if(curr_type == "ConditionNode"){
@@ -405,10 +376,12 @@ void CodeGenerator::recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArr
     }
     else if(curr_type == "IdentifierNode"){
         std::cout << "#" << curr_type << std::endl;
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
     }
     else if(curr_type == "ValueNode"){
         std::cout << "#" << curr_type << std::endl;
+        std::cout << "\x1b[31mERROR:\x1b[0m Unknown node type." << std::endl;
         //not used
     }
     else{
@@ -416,10 +389,9 @@ void CodeGenerator::recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArr
     }
 }
 
-void CodeGenerator::runIntermediateCodeGenerator(ProgramNode * root, MemoryArray * memory_array) {
-    recursiveIntermediateCodeGenerator(root, memory_array, "");
-    printIntermediateCode();
-    transformIntermediateToFinal();
+void CodeGenerator::runCodeGenerator(ProgramNode * root, MemoryArray * memory_array) {
+    recursiveCodeGenerator(root, memory_array, "");
+    printCode();
+    transformToFinal();
     printFinalCode();
-    memory_array->printMemoryArray();
 }

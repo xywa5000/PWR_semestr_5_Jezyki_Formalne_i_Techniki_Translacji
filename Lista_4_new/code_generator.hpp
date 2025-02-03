@@ -9,17 +9,14 @@
 #include "semantic_analyser.hpp"
 #include "memory_array.hpp"
 
-class CodeIntermediateRow {
+class CodeRow {
     public:
         long long num;
-        std::string ET_in;
-        std::string instruction;
-        std::string ET_out;
         std::string proc;
+        std::string instruction;
         long long argument;
 
-
-        CodeIntermediateRow(long long num, std::string ET_in, std::string instruction, std::string ET_out, long long argument, std::string proc);
+        CodeRow(long long num, std::string proc, std::string instruction, long long argument);
 };
 
 class CodeFinalRow {
@@ -33,19 +30,18 @@ class CodeFinalRow {
 
 class CodeGenerator {
     public:
-        std::string label = "A";
-        std::vector<CodeIntermediateRow> code_intermediate;
+        long long current_instruction = 0;
+        std::vector<CodeRow> code;
         std::vector<CodeFinalRow> code_final;
 
         CodeGenerator() = default;
-        void runIntermediateCodeGenerator(ProgramNode * root, MemoryArray * memory_array);
-        void runFinalCodeGenerator();
-        void transformIntermediateToFinal();
-        void printIntermediateCode();
+        void runCodeGenerator(ProgramNode * root, MemoryArray * memory_array);
+        void transformToFinal();
+        void printCode();
         void printFinalCode();
-        std::string nextLabel(std::string label);
     protected:
-        void recursiveIntermediateCodeGenerator(NodeAST * curr, MemoryArray * memory_array, std::string curr_proc);
+        long long setIterator();
+        void recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_array, std::string curr_proc);
         std::vector<ArrayRow>::iterator findInArrayRow(std::string name, std::string proc, MemoryArray* memory_array);
         long long get_number_of(std::string name, std::string proc, MemoryArray* memory_array, IdentifierNode* argument);
         long long findFirstWithLabel(std::string label);

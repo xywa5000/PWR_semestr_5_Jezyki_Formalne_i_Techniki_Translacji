@@ -363,7 +363,7 @@ int main(int argc, char** argv) {
     memory->printMemory();                        // Wypisanie stanu pamięci po analizie
     memory_array->makeMemoryArray(memory);        // Tworzenie tablicy pamięci
     memory_array->printMemoryArray();             // Wypisanie tablicy pamięci
-    generator->runIntermediateCodeGenerator(root, memory_array);
+    generator->runCodeGenerator(root, memory_array);
 
     fclose(input_file); // Zamykamy plik po przetworzeniu
     return 0;
