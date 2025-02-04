@@ -22,7 +22,7 @@ PUNCT                   [\(\)\:\;\[\],]
 %%
 "PROCEDURE"             { return PROCEDURE; }
 "IS"                    { return IS;}
-"BEGINS"                 { return BEGINS; }
+"BEGIN"                 { return BEGINS; }
 "END"                   { return END; }
 "PROGRAM"               { return PROGRAM; }
 
