@@ -579,10 +579,153 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
     else if(curr_type == "IfNode"){
         std::cout << "#" << curr_type << std::endl;
         const IfNode* ptr = dynamic_cast<const IfNode*>(curr);
+        const ConditionNode* cond = dynamic_cast<const ConditionNode*>(ptr->condition);
+        long long out_jump_num;
+        long long after_then_jump;
+        // Ładujemy do akumulatora wynik
+        if(cond->leftOperand->type() == "IdentifierNode" && cond->rightOperand->type() == "IdentifierNode"){
+            const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(cond->leftOperand);
+            std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+            const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(cond->rightOperand);
+            std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+            setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+            setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else if(cond->leftOperand->type() == "ValueNode" && cond->rightOperand->type() == "IdentifierNode"){
+            const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(cond->leftOperand);
+            const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(cond->rightOperand);
+            std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+            setRegisterForValue(2, left_ptr->value, curr_proc);
+            setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else if(cond->leftOperand->type() == "IdentifierNode" && cond->rightOperand->type() == "ValueNode"){
+            const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(cond->leftOperand);
+            std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+            const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(cond->rightOperand);
+            setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+            setRegisterForValue(3, right_ptr->value, curr_proc);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else{
+            const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(cond->leftOperand);
+            const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(cond->rightOperand);
+            setRegisterForValue(2, left_ptr->value, curr_proc);
+            setRegisterForValue(3, right_ptr->value, curr_proc);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        // Sprawdzamy skoki
+        if(cond->opr == ">"){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", 2));
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+        }
+        else if(cond->opr == "<"){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 2));
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+        }
+        else if(cond->opr == "="){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JZERO", 2));
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+        }
+        else if(cond->opr == ">="){
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 0));
+        }
+        else if(cond->opr == "<="){
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", 0));
+        }
+        else if(cond->opr == "!="){
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JZERO", 0));
+        }
+        recursiveCodeGenerator(ptr->thenCommands, memory_array, curr_proc);
+        if(ptr->elseCommands == nullptr){
+            code[out_jump_num].argument = current_instruction - out_jump_num;
+        }
+        else{
+            after_then_jump = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+            code[out_jump_num].argument = current_instruction - out_jump_num;
+            recursiveCodeGenerator(ptr->elseCommands, memory_array, curr_proc);
+            code[after_then_jump].argument = current_instruction - after_then_jump;
+        }
     }
     else if(curr_type == "WhileNode"){
         std::cout << "#" << curr_type << std::endl;
         const WhileNode* ptr = dynamic_cast<const WhileNode*>(curr);
+        long long jump_back = current_instruction;
+        long long out_jump_num; //index gdzie trzeba dodać skok poza pętlę
+        const ConditionNode* cond = dynamic_cast<const ConditionNode*>(ptr->condition);
+        // Ładujemy do akumulatora wynik
+        if(cond->leftOperand->type() == "IdentifierNode" && cond->rightOperand->type() == "IdentifierNode"){
+            const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(cond->leftOperand);
+            std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+            const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(cond->rightOperand);
+            std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+            setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+            setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else if(cond->leftOperand->type() == "ValueNode" && cond->rightOperand->type() == "IdentifierNode"){
+            const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(cond->leftOperand);
+            const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(cond->rightOperand);
+            std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+            setRegisterForValue(2, left_ptr->value, curr_proc);
+            setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else if(cond->leftOperand->type() == "IdentifierNode" && cond->rightOperand->type() == "ValueNode"){
+            const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(cond->leftOperand);
+            std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+            const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(cond->rightOperand);
+            setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+            setRegisterForValue(3, right_ptr->value, curr_proc);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else{
+            const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(cond->leftOperand);
+            const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(cond->rightOperand);
+            setRegisterForValue(2, left_ptr->value, curr_proc);
+            setRegisterForValue(3, right_ptr->value, curr_proc);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        // Sprawdzamy skoki
+        if(cond->opr == ">"){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", 2));
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+        }
+        else if(cond->opr == "<"){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 2));
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+        }
+        else if(cond->opr == "="){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JZERO", 2));
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", 0));
+        }
+        else if(cond->opr == ">="){
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 0));
+        }
+        else if(cond->opr == "<="){
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", 0));
+        }
+        else if(cond->opr == "!="){
+            out_jump_num = current_instruction;
+            code.push_back(CodeRow(setIterator(), curr_proc, "JZERO", 0));
+        }
+        //tuaj  wykonaj ciało pętli:
+        recursiveCodeGenerator(ptr->commands, memory_array, curr_proc);
+        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump_back - current_instruction));
+        code[out_jump_num].argument = current_instruction - out_jump_num;
     }
     else if(curr_type == "ForDownNode"){
         std::cout << "#" << curr_type << std::endl;
@@ -595,6 +738,65 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
     else if(curr_type == "RepeatUntilNode"){
         std::cout << "#" << curr_type << std::endl;
         const RepeatUntilNode* ptr = dynamic_cast<const RepeatUntilNode*>(curr);
+        long long jump_back = current_instruction;
+        //tuaj  wykonaj ciało pętli:
+        recursiveCodeGenerator(ptr->commands, memory_array, curr_proc);
+        const ConditionNode* cond = dynamic_cast<const ConditionNode*>(ptr->condition);
+        // Ładujemy do akumulatora wynik
+        if(cond->leftOperand->type() == "IdentifierNode" && cond->rightOperand->type() == "IdentifierNode"){
+            const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(cond->leftOperand);
+            std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+            const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(cond->rightOperand);
+            std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+            setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+            setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else if(cond->leftOperand->type() == "ValueNode" && cond->rightOperand->type() == "IdentifierNode"){
+            const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(cond->leftOperand);
+            const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(cond->rightOperand);
+            std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+            setRegisterForValue(2, left_ptr->value, curr_proc);
+            setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else if(cond->leftOperand->type() == "IdentifierNode" && cond->rightOperand->type() == "ValueNode"){
+            const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(cond->leftOperand);
+            std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+            const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(cond->rightOperand);
+            setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+            setRegisterForValue(3, right_ptr->value, curr_proc);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        else{
+            const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(cond->leftOperand);
+            const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(cond->rightOperand);
+            setRegisterForValue(2, left_ptr->value, curr_proc);
+            setRegisterForValue(3, right_ptr->value, curr_proc);
+            mathOperation(2, 3, "-", curr_proc);
+        }
+        // Sprawdzamy skoki
+        if(cond->opr == "<="){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", jump_back - current_instruction));
+        }
+        else if(cond->opr == ">="){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", jump_back - current_instruction));
+        }
+        else if(cond->opr == "!="){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JZERO", jump_back - current_instruction));
+        }
+        else if(cond->opr == "<"){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump_back - current_instruction));
+        }
+        else if(cond->opr == ">"){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump_back - current_instruction));
+        }
+        else if(cond->opr == "="){
+            code.push_back(CodeRow(setIterator(), curr_proc, "JZERO", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump_back - current_instruction));
+        }
     }
     else if(curr_type == "ProcedureCallNode"){
         std::cout << "#" << curr_type << std::endl;
@@ -609,30 +811,6 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
         for(int i = 0; i < ptr->arguments->args.size(); i++){
             const IdentifierNode* tmp = dynamic_cast<const IdentifierNode*>(ptr->arguments->args[i]);
             std::vector<ArrayRow>::iterator it_call = findInArrayRow(*(tmp->name), curr_proc, memory_array);
-            /*
-            std::vector<ArrayRow>::iterator it_proc = findNthByProc(memory_array, call_name, i);
-            if(it_call->isShare == false && it_call->isArray == false){
-                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num));
-            }
-            else if(it_call->isShare == true && it_call->isArray == false){
-                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num));
-            }
-            else if(it_call->isShare == false && it_call->isArray == true){
-                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num)); //tu błąd!!!
-                code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num - 1));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num - 1));
-            }
-            else{ //it_call->isShare == true && it_call->isArray == true
-                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num));
-                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num - 1));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc->num - 1));
-            }
-            */
-           //begin test
            long long it_proc = findNameInFunction(memory_array, call_name, i);
            if(it_call->isShare == false && it_call->isArray == false){
                 code.push_back(CodeRow(setIterator(), curr_proc, "SET", it_call->num));
@@ -654,7 +832,6 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
                 code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_call->num - 1));
                 code.push_back(CodeRow(setIterator(), curr_proc, "STORE", it_proc - 1));
             }
-            //end test
         }
         code.push_back(CodeRow(setIterator(), curr_proc, "SET", current_instruction + 3));
         code.push_back(CodeRow(setIterator(), curr_proc, "STORE", findInArrayRow("RTRN", call_name, memory_array)->num));
