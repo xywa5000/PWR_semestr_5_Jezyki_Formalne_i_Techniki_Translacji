@@ -42,9 +42,14 @@ class CodeGenerator {
     protected:
         long long setIterator();
         void recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_array, std::string curr_proc);
+        void addMathOperations();
         std::vector<ArrayRow>::iterator findInArrayRow(std::string name, std::string proc, MemoryArray* memory_array);
         long long get_number_of(std::string name, std::string proc, MemoryArray* memory_array, IdentifierNode* argument);
         long long findFirstWithLabel(std::string label);
+        void setRegisterAdress(std::vector<ArrayRow>::iterator it, const IdentifierNode* ptr, long long index, std::string curr_proc, MemoryArray* memory_array);
+        void setRegisterValue(std::vector<ArrayRow>::iterator it, const IdentifierNode* ptr, long long index, std::string curr_proc, MemoryArray* memory_array);
+        void setRegisterForValue(long long index, long long value, std::string curr_proc);
+        void mathOperation(long long left, long long right, std::string operand , std::string curr_proc);
 };
 
 #endif // CODE_GENERATOR_HPP

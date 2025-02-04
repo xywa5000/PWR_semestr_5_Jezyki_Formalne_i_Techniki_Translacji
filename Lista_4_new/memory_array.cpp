@@ -37,8 +37,11 @@ bool MemoryArray::isArgument(std::string name, long long index_procedure, Memory
 }
 
 void MemoryArray::makeMemoryArray(Memory* memory) {
-    long long iterator = 10;
+    long long iterator = 13;
     long long index_procedure = 0;
+    memory_array.push_back(ArrayRow(10, "RTRN", "MULT", false, false, false, 0));
+    memory_array.push_back(ArrayRow(11, "RTRN", "DIV", false, false, false, 0));
+    memory_array.push_back(ArrayRow(12, "RTRN", "MOD", false, false, false, 0));
     for(const auto& procedure : memory->stacks){
         long long index_var = 0;
         for(const auto& var : procedure){

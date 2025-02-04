@@ -29,7 +29,10 @@ void CodeGenerator::printFinalCode() {
             counter++;
         }
         std::cout << row.instruction << " ";
-        std::cout << row.argument << std::endl;
+        if(row.instruction != "HALF" && row.instruction != "HALT"){
+            std::cout << row.argument;
+        }
+        std::cout << std::endl;
     }
 }
 
@@ -47,6 +50,159 @@ void CodeGenerator::transformToFinal() {
             code_final.push_back(CodeFinalRow(row.instruction, row.argument));
         }
     }
+}
+
+void CodeGenerator::addMathOperations() {
+    //MULT
+    //dopasowanie znakow
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "JNEG", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "JUMP", 7));
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "MULT", "SUB", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "MULT", "SUB", 3));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 3));
+    //czyszczenie rejestrów
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 5));
+    //mnożenie 
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "JZERO", 16));
+    code.push_back(CodeRow(setIterator(), "MULT", "HALF", NULL));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "MULT", "ADD", 4));
+    code.push_back(CodeRow(setIterator(), "MULT", "SUB", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "JZERO", 4));
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 5));
+    code.push_back(CodeRow(setIterator(), "MULT", "ADD", 3));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "HALF", NULL));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 2));
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 3));
+    code.push_back(CodeRow(setIterator(), "MULT", "ADD", 3));
+    code.push_back(CodeRow(setIterator(), "MULT", "STORE", 3));
+    code.push_back(CodeRow(setIterator(), "MULT", "JUMP", -16));
+    code.push_back(CodeRow(setIterator(), "MULT", "LOAD", 5));
+    code.push_back(CodeRow(setIterator(), "MULT", "RTRN", 10));
+
+    //DIV
+    //czyszczenie rejestrów
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 6));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 7));
+    //sprawdzanie czy zero
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "JZERO", 50));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 3));
+    code.push_back(CodeRow(setIterator(), "DIV", "JZERO", 48));
+    //sprawdzanie znakow
+    code.push_back(CodeRow(setIterator(), "DIV", "JPOS", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 3));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 3));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 8));
+    code.push_back(CodeRow(setIterator(), "DIV", "ADD", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "JPOS", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 8));
+    code.push_back(CodeRow(setIterator(), "DIV", "ADD", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 7));
+    //dzielenie
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 3));
+    code.push_back(CodeRow(setIterator(), "DIV", "JNEG", 23));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 3));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 8));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 6));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "JNEG", 8));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "ADD", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 6));
+    code.push_back(CodeRow(setIterator(), "DIV", "ADD", 6));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 6));
+    code.push_back(CodeRow(setIterator(), "DIV", "JUMP", -10));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 5));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "ADD", 6));
+    code.push_back(CodeRow(setIterator(), "DIV", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "JUMP", -24));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 8));
+    code.push_back(CodeRow(setIterator(), "DIV", "JZERO", 2));
+    code.push_back(CodeRow(setIterator(), "DIV", "JUMP", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "RTRN", 11));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "RTRN", 11));
+
+    //MOD
+    //czyszczenie rejestrów
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 7));
+    //sprawdzanie czy zero
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "MOD", "JZERO", 33));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 3));
+    code.push_back(CodeRow(setIterator(), "MOD", "JZERO", 31));
+    //sprawdzanie znakow
+    code.push_back(CodeRow(setIterator(), "MOD", "JPOS", 6));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "MOD", "SUB", 3));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 3));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 8));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 7));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "MOD", "JPOS", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "MOD", "SUB", 2));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 2));
+    //modulo
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 2));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "SUB", 3));
+    code.push_back(CodeRow(setIterator(), "MOD", "JNEG", 15));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 3));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "SUB", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "SUB", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "JNEG", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "ADD", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "JUMP", -7));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "SUB", 5));
+    code.push_back(CodeRow(setIterator(), "MOD", "STORE", 4));
+    code.push_back(CodeRow(setIterator(), "MOD", "JUMP", -16));
+    code.push_back(CodeRow(setIterator(), "MOD", "LOAD", 7));
+    code.push_back(CodeRow(setIterator(), "DIV", "JPOS", 3));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "RTRN", 12));
+    code.push_back(CodeRow(setIterator(), "DIV", "LOAD", 9));
+    code.push_back(CodeRow(setIterator(), "DIV", "SUB", 4));
+    code.push_back(CodeRow(setIterator(), "DIV", "RTRN", 12));
 }
 
 long long CodeGenerator::findFirstWithLabel(std::string label) {
@@ -101,6 +257,181 @@ std::vector<ArrayRow>::iterator findByNumber(long long num, MemoryArray* memory_
         });
 }
 
+void CodeGenerator::mathOperation(long long left, long long right, std::string operand , std::string curr_proc) {
+    if(operand == "+"){
+        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", left));
+        code.push_back(CodeRow(setIterator(), curr_proc, "ADD", right));
+    }
+    else if(operand == "-"){
+        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", left));
+        code.push_back(CodeRow(setIterator(), curr_proc, "SUB", right));
+    }
+    else if(operand == "*"){
+        long long jump = findFirstWithLabel("MULT");
+        code.push_back(CodeRow(setIterator(), curr_proc, "SET", current_instruction + 3));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 10));
+        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump - current_instruction));
+    }
+    else if(operand == "/"){
+        long long jump = findFirstWithLabel("DIV");
+        code.push_back(CodeRow(setIterator(), curr_proc, "SET", current_instruction + 3));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 11));
+        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump - current_instruction));
+    }
+    else if(operand == "%"){
+        long long jump = findFirstWithLabel("MOD");
+        code.push_back(CodeRow(setIterator(), curr_proc, "SET", current_instruction + 3));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 12));
+        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump - current_instruction));
+    }
+}
+
+//index - adress store, store - przechowuje value
+void CodeGenerator::setRegisterForValue(long long index, long long value, std::string curr_proc) {
+    code.push_back(CodeRow(setIterator(), curr_proc, "SET", value));
+    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+}
+
+void CodeGenerator::setRegisterValue(std::vector<ArrayRow>::iterator it, const IdentifierNode* ptr, long long index, std::string curr_proc, MemoryArray* memory_array) {
+    if(it->isArray == false){
+        if(it->isShare == false){
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it->num));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+        }
+        else{
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it->num));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+        }
+    }
+    else{
+        if(ptr->index->type() == "ValueNode"){
+            const ValueNode* index_ptr = dynamic_cast<const ValueNode*>(ptr->index);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", index_ptr->value));
+                code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", index));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", index_ptr->value));
+                code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", index));
+            }
+        }
+        else{
+            const IdentifierNode* index_ptr = dynamic_cast<const IdentifierNode*>(ptr->index);
+            std::vector<ArrayRow>::iterator it_index = findInArrayRow(*(index_ptr->name), curr_proc, memory_array);
+            if(it->isShare == false){
+                if(it_index->isShare == false){
+                    //tab: local
+                    //index: local
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", index));
+                }
+                else{
+                    //tab: local
+                    //index: shared
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", index));
+                }
+            }
+            else{
+                if(it_index->isShare == false){
+                    //tab: shared
+                    //index: local
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", index));
+                }
+                else{
+                    //tab: shared
+                    //index: shared
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", index));
+                }
+            }
+        }
+    }
+}
+
+void CodeGenerator::setRegisterAdress(std::vector<ArrayRow>::iterator it, const IdentifierNode* ptr, long long index, std::string curr_proc, MemoryArray* memory_array) {
+    if(it->isArray == false){
+        if(it->isShare == false){
+            code.push_back(CodeRow(setIterator(), curr_proc, "SET", it->num));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+        }
+        else{
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it->num));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+        }
+    }
+    else{
+        if(ptr->index->type() == "ValueNode"){
+            const ValueNode* index_ptr = dynamic_cast<const ValueNode*>(ptr->index);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", index_ptr->value));
+                code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", index_ptr->value));
+                code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+            }
+        }
+        else{
+            const IdentifierNode* index_ptr = dynamic_cast<const IdentifierNode*>(ptr->index);
+            std::vector<ArrayRow>::iterator it_index = findInArrayRow(*(index_ptr->name), curr_proc, memory_array);
+            if(it->isShare == false){
+                if(it_index->isShare == false){
+                    //tab: local
+                    //index: local
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+                }
+                else{
+                    //tab: local
+                    //index: shared
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUB", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADD", it->num - 2));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+                }
+            }
+            else{
+                if(it_index->isShare == false){
+                    //tab: shared
+                    //index: local
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+                }
+                else{
+                    //tab: shared
+                    //index: shared
+                    code.push_back(CodeRow(setIterator(), curr_proc, "LOADI", it_index->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "SUBI", it->num - 1));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "ADDI", it->num));
+                    code.push_back(CodeRow(setIterator(), curr_proc, "STORE", index));
+                }
+            }
+        }
+    }
+}
+
 CodeRow::CodeRow(long long num, std::string proc, std::string instruction, long long argument)
     : num(num), proc(proc), instruction(instruction), argument(argument) {}
 
@@ -116,6 +447,11 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
     if(curr_type == "ProgramNode"){
         std::cout << "#" << curr_type << std::endl;
         const ProgramNode* ptr = dynamic_cast<const ProgramNode*>(curr);
+        //Ustawienie zera na potrzeby zerowania akumulatora LOAD < SET
+        code.push_back(CodeRow(setIterator(), "init", "SET", 1));
+        code.push_back(CodeRow(setIterator(), "init", "STORE", 8));
+        code.push_back(CodeRow(setIterator(), "init", "SET", 0));
+        code.push_back(CodeRow(setIterator(), "init", "STORE", 9));
         for(const auto& row : memory_array->memory_array){
             if(row.isShare == false && row.isArray == true && row.hasValue == true && row.name == "BEGIN"){
                 code.push_back(CodeRow(setIterator(), "init", "SET", row.value));
@@ -127,6 +463,7 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
             }
         }
         code.push_back(CodeRow(setIterator(), "init", "JUMP", NULL));
+        addMathOperations();
         if(ptr->procedures != nullptr){
             recursiveCodeGenerator(ptr->procedures, memory_array, curr_proc);
         }
@@ -177,6 +514,65 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
     else if(curr_type == "AssignmentNode"){
         std::cout << "#" << curr_type << std::endl;
         const AssignmentNode* ptr = dynamic_cast<const AssignmentNode*>(curr);
+        const IdentifierNode* base_ptr = dynamic_cast<const IdentifierNode*>(ptr->identifier);
+        std::vector<ArrayRow>::iterator base_it = findInArrayRow(*(base_ptr->name), curr_proc, memory_array);
+        if(ptr->expression->type() == "ValueNode"){
+            const ValueNode* expr_ptr = dynamic_cast<const ValueNode*>(ptr->expression);
+            setRegisterAdress(base_it, base_ptr, 1, curr_proc, memory_array);
+            code.push_back(CodeRow(setIterator(), curr_proc, "SET", expr_ptr->value));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        else if(ptr->expression->type() == "IdentifierNode"){
+            const IdentifierNode* expr_ptr = dynamic_cast<const IdentifierNode*>(ptr->expression);
+            std::vector<ArrayRow>::iterator expr_it = findInArrayRow(*(expr_ptr->name), curr_proc, memory_array);
+            setRegisterAdress(base_it, base_ptr, 1, curr_proc, memory_array);
+            setRegisterValue(expr_it, expr_ptr, 2, curr_proc, memory_array);
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        else{ //binary_expression
+            const BinaryExpressionNode* expr_ptr = dynamic_cast<const BinaryExpressionNode*>(ptr->expression);
+            if(expr_ptr->leftOperand->type() == "IdentifierNode" && expr_ptr->rightOperand->type() == "IdentifierNode"){
+                const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(expr_ptr->leftOperand);
+                std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+                const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(expr_ptr->rightOperand);
+                std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+                setRegisterAdress(base_it, base_ptr, 1, curr_proc, memory_array);
+                setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+                setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+                mathOperation(2, 3, expr_ptr->opr, curr_proc);
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+            }
+            else if(expr_ptr->leftOperand->type() == "ValueNode" && expr_ptr->rightOperand->type() == "IdentifierNode"){
+                const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(expr_ptr->leftOperand);
+                const IdentifierNode* right_ptr = dynamic_cast<const IdentifierNode*>(expr_ptr->rightOperand);
+                std::vector<ArrayRow>::iterator right_it = findInArrayRow(*(right_ptr->name), curr_proc, memory_array);
+                setRegisterAdress(base_it, base_ptr, 1, curr_proc, memory_array);
+                setRegisterForValue(2, left_ptr->value, curr_proc);
+                setRegisterValue(right_it, right_ptr, 3, curr_proc, memory_array);
+                mathOperation(2, 3, expr_ptr->opr, curr_proc);
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+            }
+            else if(expr_ptr->leftOperand->type() == "IdentifierNode" && expr_ptr->rightOperand->type() == "ValueNode"){
+                const IdentifierNode* left_ptr = dynamic_cast<const IdentifierNode*>(expr_ptr->leftOperand);
+                std::vector<ArrayRow>::iterator left_it = findInArrayRow(*(left_ptr->name), curr_proc, memory_array);
+                const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(expr_ptr->rightOperand);
+                setRegisterAdress(base_it, base_ptr, 1, curr_proc, memory_array);
+                setRegisterValue(left_it, left_ptr, 2, curr_proc, memory_array);
+                setRegisterForValue(3, right_ptr->value, curr_proc);
+                mathOperation(2, 3, expr_ptr->opr, curr_proc);
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+            }
+            else{
+                const ValueNode* left_ptr = dynamic_cast<const ValueNode*>(expr_ptr->leftOperand);
+                const ValueNode* right_ptr = dynamic_cast<const ValueNode*>(expr_ptr->rightOperand);
+                setRegisterAdress(base_it, base_ptr, 1, curr_proc, memory_array);
+                setRegisterForValue(2, left_ptr->value, curr_proc);
+                setRegisterForValue(3, right_ptr->value, curr_proc);
+                mathOperation(2, 3, expr_ptr->opr, curr_proc);
+                code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+            }
+        }
     }
     else if(curr_type == "IfNode"){
         std::cout << "#" << curr_type << std::endl;
