@@ -43,7 +43,7 @@ bool Memory::checkDuplicates() {
 }
 
 void Memory::printMemory() {
-    std::cout << "Memory print:" << std::endl;
+    std::cout << "\x1b[33mMemory:\x1b[0m" << std::endl;
     if(!names.empty()){
         std::cout << "  Procedures:" << std::endl;
         for(std::string name : names){
@@ -70,6 +70,7 @@ void Memory::printMemory() {
     else{
         std::cout << "No procedures in memory." << std::endl;
     }
+    std::cout << std::endl;
 }
 
 std::vector<VariableRow>::iterator Memory::findInStacks(std::string name) {

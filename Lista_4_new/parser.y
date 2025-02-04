@@ -5,6 +5,7 @@
 #include <vector>
 #include <memory>
 
+#include "inout.hpp"
 #include "ast_tree.hpp"
 #include "semantic_analyser.hpp"
 #include "memory_allocator.hpp"
@@ -21,9 +22,11 @@ Memory * memory = new Memory();
 SemanticAnalyser * analyser = new SemanticAnalyser();
 MemoryArray * memory_array = new MemoryArray();
 CodeGenerator * generator = new CodeGenerator();
+bool syntax_error = false;
 
 void yyerror(const char *s) {
-    std::cerr << "Error at line " << yylineno << ": " << s << std::endl;
+    std::cerr << "\x1b[31mERROR:\x1b[0m at line " << yylineno << ": " << s << std::endl;
+    syntax_error = true;
 }
 
 %}
@@ -334,37 +337,44 @@ identifier: pidentifier
 
 %%
 
-int main(int argc, char** argv) {
-    // Sprawdzamy, czy został podany plik do wczytania jako argument
-    if (argc < 2) {
-        std::cerr << "Brak pliku wejściowego!" << std::endl;
-        return -1;
-    }
+bool runParser(){
+    std::cout << "\x1b[34mParser is running...\x1b[0m" << std::endl;
+    yyparse();
+    if(syntax_error){return false;}
+    std::cout << "\x1b[32mParsing completed.\x1b[0m" << std::endl << std::endl;
+    return true;
+}
 
-    // Otwieramy plik z kodem do przetworzenia
-    FILE *input_file = fopen(argv[1], "r");
-    if (!input_file) {
-        std::cerr << "Nie można otworzyć pliku!" << std::endl;
-        return -1;
-    }
+int main(int argc, char** argv) {
+
+    InOut * inout = new InOut(argc, argv);
 
     // Ustawiamy yyin na plik wejściowy
-    yyin = input_file;
+    yyin = inout->readCode();
 
-    std::cout << "### \x1b[34mCompiler is running...\x1b[0m ###" << std::endl;
+    std::cout << std::endl << "\x1b[34mCompiler is running...\x1b[0m" << std::endl << std::endl;
 
-    yyparse(); // Parsowanie kodu
+    // Tworzenie drzewa AST
+    if(!runParser()) {return 0;}
+    if(root != nullptr && inout->print_details) { root->traverse(); }
 
-    if (root != nullptr) {
-        root->traverse(); // Przetwarzanie drzewa, jeśli zostało zbudowane
-    }
+    // Analiza sematyczna
+    if(!analyser->runSemanticAnalyser(root, memory)) {return 0;}
+    if(inout->print_details) { memory->printMemory(); }
 
-    analyser->runSemanticAnalyser(root, memory);  // Analiza sematyczna
-    memory->printMemory();                        // Wypisanie stanu pamięci po analizie
-    memory_array->makeMemoryArray(memory);        // Tworzenie tablicy pamięci
-    memory_array->printMemoryArray();             // Wypisanie tablicy pamięci
+    // Tworzenie tablicy pamięci
+    memory_array->makeMemoryArray(memory);
+    if(inout->print_details) { memory_array->printMemoryArray(); }
+
+    // Generowanie kodu pośredniego
     generator->runCodeGenerator(root, memory_array);
+    if(inout->print_details) { generator->printCode(); }
 
-    fclose(input_file); // Zamykamy plik po przetworzeniu
+    // Generowanie kodu maszynowego
+    generator->transformToFinal();
+    if(inout->print_details) { generator->printFinalCode(); }
+
+    // Zapisywanie kodu do pliku
+    if(!inout->writeCode(generator->code_final)) {return -1;}
     return 0;
 }

@@ -14,6 +14,7 @@ ArrayRow::ArrayRow(long long num, std::string name, std::string proc, bool isSha
 
 
 void MemoryArray::printMemoryArray() {
+    std::cout << "\x1b[33mMemory Array:\x1b[0m" << std::endl;
     for(const auto& row : memory_array){
         std::cout << "num: " << row.num << "; ";
         std::cout << "proc: " << row.proc << "; ";
@@ -25,6 +26,7 @@ void MemoryArray::printMemoryArray() {
         std::cout << "value: " << row.value << "; ";
         std::cout << std::endl;
     }
+    std::cout << std::endl;
 }
 
 bool MemoryArray::isArgument(std::string name, long long index_procedure, Memory* memory) {
@@ -37,6 +39,7 @@ bool MemoryArray::isArgument(std::string name, long long index_procedure, Memory
 }
 
 void MemoryArray::makeMemoryArray(Memory* memory) {
+    std::cout << "\x1b[34mMemory Array Creator is running...\x1b[0m" << std::endl;
     long long iterator = 13;
     long long index_procedure = 0;
     memory_array.push_back(ArrayRow(10, "RTRN", "MULT", false, false, false, 0));
@@ -73,4 +76,5 @@ void MemoryArray::makeMemoryArray(Memory* memory) {
         index_procedure++;
     }
     memory_array.push_back(ArrayRow(iterator, "END", "END", NULL, NULL, NULL, NULL));
+    std::cout << "\x1b[32mMemory Array Creator completed.\x1b[0m" << std::endl << std::endl;
 }

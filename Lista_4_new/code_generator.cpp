@@ -12,28 +12,28 @@
 
 
 void CodeGenerator::printCode() {
+    std::cout << "\x1b[33mIntermediate Code:\x1b[0m" << std::endl;
     for(const auto& row : code){
         std::cout << "num: " << row.num << "; ";
         std::cout << "proc: " << row.proc << "; ";
         std::cout << "instruction: " << row.instruction << "; ";
         std::cout << "argument: " << row.argument << ";" << std::endl;
     }
+    std::cout << std::endl;
 }
 
 void CodeGenerator::printFinalCode() {
-    bool flag = false;
     long long counter = 0;
+    std::cout << "\x1b[33mFinal Code:\x1b[0m" << std::endl;
     for(const auto& row : code_final){
-        if(flag){
-            std::cout << counter << ": ";
-            counter++;
-        }
-        std::cout << row.instruction << " ";
+        std::cout << counter << ": " << row.instruction << " ";
         if(row.instruction != "HALF" && row.instruction != "HALT"){
             std::cout << row.argument;
         }
         std::cout << std::endl;
+        counter++;
     }
+    std::cout << std::endl;
 }
 
 long long CodeGenerator::setIterator() {
@@ -42,6 +42,7 @@ long long CodeGenerator::setIterator() {
 }
 
 void CodeGenerator::transformToFinal() {
+    std::cout << "\x1b[34mFinale Code Generator is running...\x1b[0m" << std::endl;
     for(const auto& row : code){
         if(row.proc == "init" && row.instruction == "JUMP"){
             code_final.push_back(CodeFinalRow(row.instruction, findFirstWithLabel("main") - row.num));
@@ -50,6 +51,7 @@ void CodeGenerator::transformToFinal() {
             code_final.push_back(CodeFinalRow(row.instruction, row.argument));
         }
     }
+    std::cout << "\x1b[32mFinale Code Generator completed.\x1b[0m" << std::endl << std::endl;
 }
 
 void CodeGenerator::addMathOperations() {
@@ -875,8 +877,7 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
 }
 
 void CodeGenerator::runCodeGenerator(ProgramNode * root, MemoryArray * memory_array) {
+    std::cout << "\x1b[34mIntermediate Code Generator is running...\x1b[0m" << std::endl;
     recursiveCodeGenerator(root, memory_array, "");
-    printCode();
-    transformToFinal();
-    printFinalCode();
+    std::cout << "\x1b[32mIntermediate Code Generator completed.\x1b[0m" << std::endl << std::endl;
 }

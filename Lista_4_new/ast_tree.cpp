@@ -386,6 +386,7 @@ void ProgramNode::addMain(MainNode* main) {
 }
 
 void ProgramNode::traverse(int indent) const {
+    std::cout << "\x1b[33mAST Tree:\x1b[0m" << std::endl;
     printWithIndent("ProgramNode:", indent);
     if (procedures) {
         procedures->traverse(indent + 1);
@@ -394,6 +395,7 @@ void ProgramNode::traverse(int indent) const {
         printWithIndent("Main block:", indent + 1);
         mainBlock->traverse(indent + 2);
     }
+    std::cout << std::endl;
 }
 
 std::string ProgramNode::type() const {
