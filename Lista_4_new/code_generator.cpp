@@ -739,6 +739,7 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
         const ForDownNode* ptr = dynamic_cast<const ForDownNode*>(curr);
         bool is_iterator_shared;
         long long iterator_adress;
+        long long condition_adress;
         std::vector<ArrayRow>::iterator tmp_it = findInArrayRow(*(ptr->iterator), curr_proc, memory_array);
         //ustalenie adresu iteratora
         if(tmp_it != memory_array->memory_array.end()){
@@ -752,81 +753,10 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
             iterator_adress = last + 1;
         }
         std::vector<ArrayRow>::iterator it = findInArrayRow(*(ptr->iterator), curr_proc, memory_array);
-        //ustawienie iteratora na wartość "from"
-        if(ptr->from->type() == "ValueNode"){
-            const ValueNode* expr_ptr = dynamic_cast<const ValueNode*>(ptr->from);
-            if(it->isShare == false){
-                code.push_back(CodeRow(setIterator(), curr_proc, "SET", iterator_adress));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
-            }
-            else{
-                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
-            }
-            code.push_back(CodeRow(setIterator(), curr_proc, "SET", expr_ptr->value));
-            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
-        }
-        else if(ptr->from->type() == "IdentifierNode"){
-            const IdentifierNode* expr_ptr = dynamic_cast<const IdentifierNode*>(ptr->from);
-            std::vector<ArrayRow>::iterator expr_it = findInArrayRow(*(expr_ptr->name), curr_proc, memory_array);
-            if(it->isShare == false){
-                code.push_back(CodeRow(setIterator(), curr_proc, "SET", iterator_adress));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
-            }
-            else{
-                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
-                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
-            }
-            setRegisterValue(expr_it, expr_ptr, 2, curr_proc, memory_array);
-            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", 2)); //tuuuuu
-            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
-        }
-        //sprawdzamy warunek pętli
-        long long jump_to_cond = current_instruction;
-        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
-        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 2));
-        if(ptr->to->type() == "ValueNode"){
-            const ValueNode* to_ptr = dynamic_cast<const ValueNode*>(ptr->to);
-            setRegisterForValue(3, to_ptr->value, curr_proc);
-            mathOperation(2, 3, "-", curr_proc);
-        }
-        else{
-            const IdentifierNode* to_ptr = dynamic_cast<const IdentifierNode*>(ptr->to);
-            std::vector<ArrayRow>::iterator to_it = findInArrayRow(*(to_ptr->name), curr_proc, memory_array);
-            setRegisterValue(to_it, to_ptr, 3, curr_proc, memory_array);
-            mathOperation(2, 3, "-", curr_proc);
-        }
-        long long out_jump_num = current_instruction;
-        code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 0));
-        //wykonaj komendy w pętli
-        recursiveCodeGenerator(ptr->commands, memory_array, curr_proc);
-        //dodaj +1 do iteratora
-        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
-        code.push_back(CodeRow(setIterator(), curr_proc, "SUB", 8));
-        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", iterator_adress));
-        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump_to_cond - current_instruction));
-        code[out_jump_num].argument = current_instruction - out_jump_num;
-        if(is_iterator_shared){
-            memory_array->memory_array.pop_back();
-        }
-    }
-    else if(curr_type == "ForUpNode"){
-        const ForUpNode* ptr = dynamic_cast<const ForUpNode*>(curr);
-        bool is_iterator_shared;
-        long long iterator_adress;
-        std::vector<ArrayRow>::iterator tmp_it = findInArrayRow(*(ptr->iterator), curr_proc, memory_array);
-        //ustalenie adresu iteratora
-        if(tmp_it != memory_array->memory_array.end()){
-            is_iterator_shared = false;
-            iterator_adress = tmp_it->num;
-        }
-        else{
-            is_iterator_shared = true;
-            long long last = memory_array->memory_array[memory_array->memory_array.size() - 1].num;
-            memory_array->memory_array.push_back(ArrayRow(last + 1, *(ptr->iterator), curr_proc, false, false, false, 0));
-            iterator_adress = last + 1;
-        }
-        std::vector<ArrayRow>::iterator it = findInArrayRow(*(ptr->iterator), curr_proc, memory_array);
+        //tworzymy zmienna dla warunku stopu petli
+        long long last = memory_array->memory_array[memory_array->memory_array.size() - 1].num;
+        memory_array->memory_array.push_back(ArrayRow(last + 1, *(ptr->iterator) + "COND", curr_proc, false, false, false, 0));
+        condition_adress = last + 1;
         //ustawienie iteratora na wartość "from"
         if(ptr->from->type() == "ValueNode"){
             const ValueNode* expr_ptr = dynamic_cast<const ValueNode*>(ptr->from);
@@ -856,21 +786,144 @@ void CodeGenerator::recursiveCodeGenerator(NodeAST * curr, MemoryArray * memory_
             code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", 2));
             code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
         }
+        //ustawienie condition na to/downto
+        if(ptr->to->type() == "ValueNode"){
+            const ValueNode* expr_ptr = dynamic_cast<const ValueNode*>(ptr->to);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            code.push_back(CodeRow(setIterator(), curr_proc, "SET", expr_ptr->value));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        else if(ptr->to->type() == "IdentifierNode"){
+            const IdentifierNode* expr_ptr = dynamic_cast<const IdentifierNode*>(ptr->to);
+            std::vector<ArrayRow>::iterator expr_it = findInArrayRow(*(expr_ptr->name), curr_proc, memory_array);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            setRegisterValue(expr_it, expr_ptr, 2, curr_proc, memory_array);
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
         //sprawdzamy warunek pętli
         long long jump_to_cond = current_instruction;
         code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
         code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 2));
-        if(ptr->to->type() == "ValueNode"){
-            const ValueNode* to_ptr = dynamic_cast<const ValueNode*>(ptr->to);
-            setRegisterForValue(3, to_ptr->value, curr_proc);
-            mathOperation(2, 3, "-", curr_proc);
+        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", condition_adress));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 3));
+        mathOperation(2, 3, "-", curr_proc);
+        long long out_jump_num = current_instruction;
+        code.push_back(CodeRow(setIterator(), curr_proc, "JNEG", 0));
+        //wykonaj komendy w pętli
+        recursiveCodeGenerator(ptr->commands, memory_array, curr_proc);
+        //dodaj -1 do iteratora
+        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
+        code.push_back(CodeRow(setIterator(), curr_proc, "SUB", 8));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", iterator_adress));
+        code.push_back(CodeRow(setIterator(), curr_proc, "JUMP", jump_to_cond - current_instruction));
+        code[out_jump_num].argument = current_instruction - out_jump_num;
+        memory_array->memory_array.pop_back();
+        if(is_iterator_shared){
+            memory_array->memory_array.pop_back();
+        }
+    }
+    else if(curr_type == "ForUpNode"){
+        const ForUpNode* ptr = dynamic_cast<const ForUpNode*>(curr);
+        bool is_iterator_shared;
+        long long iterator_adress;
+        long long condition_adress;
+        std::vector<ArrayRow>::iterator tmp_it = findInArrayRow(*(ptr->iterator), curr_proc, memory_array);
+        //ustalenie adresu iteratora
+        if(tmp_it != memory_array->memory_array.end()){
+            is_iterator_shared = false;
+            iterator_adress = tmp_it->num;
         }
         else{
-            const IdentifierNode* to_ptr = dynamic_cast<const IdentifierNode*>(ptr->to);
-            std::vector<ArrayRow>::iterator to_it = findInArrayRow(*(to_ptr->name), curr_proc, memory_array);
-            setRegisterValue(to_it, to_ptr, 3, curr_proc, memory_array);
-            mathOperation(2, 3, "-", curr_proc);
+            is_iterator_shared = true;
+            long long last = memory_array->memory_array[memory_array->memory_array.size() - 1].num;
+            memory_array->memory_array.push_back(ArrayRow(last + 1, *(ptr->iterator), curr_proc, false, false, false, 0));
+            iterator_adress = last + 1;
         }
+        std::vector<ArrayRow>::iterator it = findInArrayRow(*(ptr->iterator), curr_proc, memory_array);
+        //tworzymy zmienna dla warunku stopu petli
+        long long last = memory_array->memory_array[memory_array->memory_array.size() - 1].num;
+        memory_array->memory_array.push_back(ArrayRow(last + 1, *(ptr->iterator) + "COND", curr_proc, false, false, false, 0));
+        condition_adress = last + 1;
+        //ustawienie iteratora na wartość "from"
+        if(ptr->from->type() == "ValueNode"){
+            const ValueNode* expr_ptr = dynamic_cast<const ValueNode*>(ptr->from);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", iterator_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            code.push_back(CodeRow(setIterator(), curr_proc, "SET", expr_ptr->value));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        else if(ptr->from->type() == "IdentifierNode"){
+            const IdentifierNode* expr_ptr = dynamic_cast<const IdentifierNode*>(ptr->from);
+            std::vector<ArrayRow>::iterator expr_it = findInArrayRow(*(expr_ptr->name), curr_proc, memory_array);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", iterator_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            setRegisterValue(expr_it, expr_ptr, 2, curr_proc, memory_array);
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        //ustawienie condition na to/downto
+        if(ptr->to->type() == "ValueNode"){
+            const ValueNode* expr_ptr = dynamic_cast<const ValueNode*>(ptr->to);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            code.push_back(CodeRow(setIterator(), curr_proc, "SET", expr_ptr->value));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        else if(ptr->to->type() == "IdentifierNode"){
+            const IdentifierNode* expr_ptr = dynamic_cast<const IdentifierNode*>(ptr->to);
+            std::vector<ArrayRow>::iterator expr_it = findInArrayRow(*(expr_ptr->name), curr_proc, memory_array);
+            if(it->isShare == false){
+                code.push_back(CodeRow(setIterator(), curr_proc, "SET", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            else{
+                code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", condition_adress));
+                code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 1));
+            }
+            setRegisterValue(expr_it, expr_ptr, 2, curr_proc, memory_array);
+            code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", 2));
+            code.push_back(CodeRow(setIterator(), curr_proc, "STOREI", 1));
+        }
+        //sprawdzamy warunek pętli
+        long long jump_to_cond = current_instruction;
+        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", iterator_adress));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 2));
+        code.push_back(CodeRow(setIterator(), curr_proc, "LOAD", condition_adress));
+        code.push_back(CodeRow(setIterator(), curr_proc, "STORE", 3));
+        mathOperation(2, 3, "-", curr_proc);
         long long out_jump_num = current_instruction;
         code.push_back(CodeRow(setIterator(), curr_proc, "JPOS", 0));
         //wykonaj komendy w pętli

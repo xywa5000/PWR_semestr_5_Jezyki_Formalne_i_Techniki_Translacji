@@ -129,8 +129,8 @@ class ProcedureCallArguments : public NodeAST {
 
 class ProcedureCallNode : public CommandNode {
     public:
-        std::string* procedureName; // Name of the procedure being called
-        ProcedureCallArguments* arguments; // Arguments passed to the procedure
+        std::string* procedureName;
+        ProcedureCallArguments* arguments;
 
         ProcedureCallNode(std::string* procName, ProcedureCallArguments* args);
         virtual ~ProcedureCallNode() = default;
@@ -140,8 +140,8 @@ class ProcedureCallNode : public CommandNode {
 
 class RepeatUntilNode : public CommandNode {
     public:
-        CommandsNode* commands; // Commands to execute in the loop
-        ConditionNode * condition; // The condition that ends the loop
+        CommandsNode* commands;
+        ConditionNode * condition;
 
         RepeatUntilNode(ConditionNode * cond, CommandsNode* body);
         virtual ~RepeatUntilNode() = default;
@@ -177,8 +177,8 @@ class ForDownNode : public CommandNode {
 
 class WhileNode : public CommandNode {
     public:
-        ConditionNode * condition; // The condition for the while loop
-        CommandsNode* commands; // Commands to execute in the loop
+        ConditionNode * condition;
+        CommandsNode* commands;
 
         WhileNode(ConditionNode * cond, CommandsNode* body);
         virtual ~WhileNode() = default;
