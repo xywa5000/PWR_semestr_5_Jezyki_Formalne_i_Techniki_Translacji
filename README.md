@@ -125,6 +125,24 @@ set_order10
 > exit
 ```
 
+### Lista 4.
+
+Projekt prostego kompilatora dla języka gLang. Kompilator przyjmuje plik z kodem zgodnym z podaną gramatyką. Kodem wynikowym jest kod maszynowy na maszynę wirtualną zgodny z podaną sepcyfikacją.
+
+```
+# kompilacja
+make
+
+# uruchamianie
+./kompilator <plik wejściowy> <plik wyjściowy>
+```
+
+Wymagania:
+
+- Ubuntu
+- flex 2.6.4
+- bison (GNU Bison) 3.8.2
+
 ## Testy
 
 Jeżeli do danego zadania przewidzane sa oficjalne testy, to znajdują się onae w plikach formatu **"of_LA_ZB_C.*"**, gdzie A = numer listy, B = numer zadania, jeśli więcej plików testowych, to C = numer testu. Przykładowo, jeśli zadanie 2. z listy 3. przyjmuje plik źródłowy języka c++, to pierwszy test do tego zadania ma postać **"of_L2_Z3_1.cpp"**.
