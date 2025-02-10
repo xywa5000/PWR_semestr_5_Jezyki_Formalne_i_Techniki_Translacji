@@ -1,0 +1,28 @@
+# Testy z listy zadań:
+2+3*(4-5)
+# Wynik: 1234576
+2^100
+# Wynik: 295422
+2-3-2
+# Wynik: 1234574
+269164/123456
+# Wynik: 567890
+-2--1
+# Wynik: 1234576
+1/-580978
+# Wynik: 123456
+123456789
+# Wynik: 1233666
+-1234567
+# Wynik: 10
+2+3*(4-5
+# Błąd
+2^123
+# Wynik: 594706
+2^-2
+# Wynik: 925933
+# Testy prowadzącego zajęcia:
+1/2*4
+# Wynik: 2
+2^-1*2
+# Wynik: 1
