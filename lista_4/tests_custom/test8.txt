@@ -1,0 +1,34 @@
+# Komentarz
+PROCEDURE var (a, b, T x) IS
+d, tab[0:10]
+BEGIN
+READ d;         #OK
+READ a;         #OK
+READ x[0];      
+READ x[a];      
+READ x[d];
+READ tab[15];   #OK
+READ tab[a];    #OK
+READ tab[d];    #OK
+WRITE 12;       #OK
+WRITE d;        #OK
+WRITE a;        #OK
+WRITE x[0];
+WRITE x[a];
+WRITE x[d];
+WRITE tab[15];  #OK
+WRITE tab[a];   #OK
+WRITE tab[d];   #OK
+END
+
+
+
+PROGRAM IS
+x , y, tab[0:10]
+BEGIN
+READ x;
+READ y;
+READ tab[2];
+READ tab[x];
+var(x, y, tab);
+END

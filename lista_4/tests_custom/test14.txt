@@ -1,0 +1,18 @@
+PROGRAM IS
+a, b, x[0:5]
+BEGIN
+READ a;
+WRITE a;
+WRITE b;
+b := a;
+WRITE b;
+x[0] := 77;
+READ x[1];
+x[2] := a;
+x[3] := x[0];
+WRITE x[0];
+WRITE x[1];
+WRITE x[2];
+WRITE x[3];
+WRITE x[4];
+END

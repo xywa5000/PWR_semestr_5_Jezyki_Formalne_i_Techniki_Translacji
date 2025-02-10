@@ -1,0 +1,31 @@
+PROCEDURE test (y, T tab) IS
+a, b[0:5]
+BEGIN
+READ a;
+tab[a] := 880;
+tab[y] := 770;
+tab[0] := 660;
+b[a] := 88;
+b[y] := 77;
+b[0] := 66;
+WRITE tab[a];
+WRITE tab[y];
+WRITE tab[0];
+WRITE b[a];
+WRITE b[y];
+WRITE b[0];
+END
+
+PROGRAM IS
+y, x[0:5]
+BEGIN
+READ y;
+WRITE y;
+y := 5;
+x[4] := 99;
+WRITE y;
+WRITE x[4];
+WRITE x[3];
+test(y, x);
+WRITE x[0];
+END

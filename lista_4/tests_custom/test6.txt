@@ -1,0 +1,31 @@
+# Komentarz
+PROCEDURE multvar (a, b, c) IS
+d
+BEGIN
+d := a ;
+b := c + d ;
+END
+
+# Komentarz
+PROCEDURE var (a, b) IS
+d
+BEGIN
+d := a ;
+multvar(a, b, d);
+END
+
+PROCEDURE arr (T a) IS
+b[-1:2]
+BEGIN
+a[0] := 12345;
+END
+
+PROGRAM IS
+x , y , z, tab[-10:10], g
+BEGIN
+READ x;
+READ y;
+var(x, z);
+arr(tab);
+
+END

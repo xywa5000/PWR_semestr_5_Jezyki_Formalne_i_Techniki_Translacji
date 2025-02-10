@@ -1,0 +1,53 @@
+# Komentarz
+PROCEDURE gcd (T a , b , c ) IS
+x , y
+BEGIN
+x := a ;
+y := b ;
+WHILE y > 0 DO
+IF x >= y THEN
+x := x - y ;
+ELSE
+x := x + y ;
+y := x - y ;
+x := x - y ;
+ENDIF
+ENDWHILE
+c := x ;
+END
+
+PROGRAM IS
+a , b , c , d , x , y , z , tab[20:10]
+BEGIN
+READ a ; #Komentarz
+READ b ; # Komentarz Komentarz
+READ c ;
+READ h ;
+READ d[2] ;
+READ tab ;
+READ tab[10] ;
+READ tab[20];
+READ tab[a] ;
+READ tab[f] ;
+READ tab[d] ;
+gcd ( a , b , x ) ;
+gcd ( c , d , y ) ;
+gcd ( x , y , z ) ;
+d := a + c;
+d := tab + tab[20];
+tab[5] := 12345;
+h := 12345;
+z := y * a;
+gcd ( a , b , x , y) ;
+main ( c , d , y ) ;
+gcb ( x , y , z ) ;
+WRITE z ;
+WRITE a ;
+WRITE d[2] ;
+WRITE tab ;
+WRITE tab[10] ;
+WRITE tab[20] ;
+WRITE tab[a] ;
+WRITE tab[f] ;
+WRITE tab[d] ;
+END

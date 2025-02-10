@@ -1,0 +1,19 @@
+PROCEDURE test (T a, T b) IS
+BEGIN
+WRITE a[2];
+READ a[-3];
+WRITE a[-3];
+READ b[14];
+WRITE b[14];
+END
+
+
+PROGRAM IS
+x[-5:5], y[10:15]
+BEGIN
+READ x[2];
+WRITE x[2];
+test(x, y);
+WRITE y[14];
+WRITE x[-3];
+END

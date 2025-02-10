@@ -1,0 +1,10 @@
+PROGRAM IS
+a, b, c, t[0:10]
+BEGIN
+READ a;
+READ b;
+t[b] := a + b;
+t[0] := t[b] + b;
+WRITE t[b];
+WRITE t[0];
+END

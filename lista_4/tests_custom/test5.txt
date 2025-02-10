@@ -1,0 +1,40 @@
+# Komentarz
+PROCEDURE var (a) IS
+d
+BEGIN
+d := a ;
+END
+
+# Komentarz
+PROCEDURE multvar (a, b, c) IS
+d
+BEGIN
+d := a ;
+c := b ;
+END
+
+PROCEDURE arr (T a) IS
+d
+BEGIN
+d := a[1] ;
+END
+
+PROGRAM IS
+x , y , z , x, tab[0:10]
+BEGIN
+READ x;
+READ y;
+var(x);         #dobre wywołanie
+#var();          #za mało argumentów
+var(x, y);      #za dużo argumentów
+#var(tab);       #zły typ argumentu
+#var(a);         #argument nie istnieje
+
+arr(tab);       #dobre wywołanie
+#arr(x);       #dobre wywołanie
+#arr(z);       #dobre wywołanie
+
+multvar(x, y, z);
+#multvar(x, y);
+
+END

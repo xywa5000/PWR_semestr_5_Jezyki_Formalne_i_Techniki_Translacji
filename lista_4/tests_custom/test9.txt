@@ -1,0 +1,34 @@
+#PROCEDURE tab (T a) IS
+#BEGIN
+#READ a[0];
+#END
+
+PROCEDURE bar (a, b) IS
+BEGIN
+WRITE a;
+READ a;
+READ b;
+END
+
+PROCEDURE var (a, b) IS
+c
+BEGIN
+WRITE a;
+READ b;
+WRITE b;
+READ c;
+bar(c, b);
+WRITE b;
+WRITE c;
+END
+
+PROGRAM IS
+x, y
+BEGIN
+READ x;
+WRITE x;
+var(x, y);
+WRITE y;
+WRITE 123;
+WRITE -5;
+END

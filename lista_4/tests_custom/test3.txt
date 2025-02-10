@@ -1,0 +1,21 @@
+PROGRAM IS
+    f[-10:100], s[0:100], i[0:100], n, j, k, l
+BEGIN
+    READ n;
+    j := 10 - 5;
+    f[0] := 0;
+    s[0] := 1;
+    i[0] := 0;
+    f[1] := 1;
+    s[1] := 1;
+    i[1] := 1;
+    FOR j FROM 2 TO n DO
+        k := j - 1;
+        l := k - 1;
+	i[j] := i[k] + 1;
+	f[j] := f[k] + f[l];
+        s[j] := s[k] * i[j];
+    ENDFOR
+    WRITE s[n];
+    WRITE f[n];
+END

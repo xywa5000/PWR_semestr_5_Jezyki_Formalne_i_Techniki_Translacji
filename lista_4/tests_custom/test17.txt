@@ -1,0 +1,11 @@
+PROGRAM IS
+    a, b, c
+BEGIN
+    READ b;
+    READ c;
+    FOR j FROM b DOWNTO c DO
+        c := 0;
+        WRITE j;
+    ENDFOR
+    WRITE 1234567890;
+END
