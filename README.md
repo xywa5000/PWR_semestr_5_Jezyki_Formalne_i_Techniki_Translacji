@@ -142,6 +142,7 @@ Wymagania:
 - Ubuntu
 - flex 2.6.4
 - bison (GNU Bison) 3.8.2
+- g++ 11.4.0
 
 ## Testy
 
