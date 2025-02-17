@@ -1,6 +1,14 @@
 # PWR_semestr_5_Jezyki_Formalne_i_Techniki_Translacji
 
+Języki Formalne i Techniki Translacji
+
+Semestr Zimowy 2024/2025, PWR
+
+Krzysztof Dobrucki, 268507
+
 ## Listy Zadań
+
+Poniżej znajdują się opisy trzech pierwszych list zadań. Lista 4 (projekt kompilatora) posiada swój własny plik **readme** w folderze **lista_4**.
 
 ### Lista 1.
 
@@ -124,25 +132,6 @@ set_order10
 
 > exit
 ```
-
-### Lista 4.
-
-Projekt prostego kompilatora dla języka gLang. Kompilator przyjmuje plik z kodem zgodnym z podaną gramatyką. Kodem wynikowym jest kod maszynowy na maszynę wirtualną zgodny z podaną sepcyfikacją.
-
-```
-# kompilacja
-make
-
-# uruchamianie
-./kompilator <plik wejściowy> <plik wyjściowy>
-```
-
-Wymagania:
-
-- Ubuntu
-- flex 2.6.4
-- bison (GNU Bison) 3.8.2
-- g++ 11.4.0
 
 ## Testy
 
